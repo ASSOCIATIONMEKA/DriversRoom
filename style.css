@@ -999,3 +999,56 @@ div:has(> #adminViewToggle),
   .results-table.points-table { min-width: 560px; }
   .results-table th, .results-table td { padding: 10px; font-size: 0.85rem; }
 }
+
+/* =======================================================================
+   PAGE ESPORT : dépliage + MODE ÉDITION ADMIN (esport.js)
+   ======================================================================= */
+.details-row.is-open { display: table-row; }
+
+/* Pendant le chargement du contenu enregistré : évite de voir l'ancien contenu clignoter */
+.esport-loading [data-edit-section] { visibility: hidden; }
+
+/* Barre admin (bas de l'écran) */
+#esport-admin-bar {
+  position: fixed; right: 20px; bottom: 20px; z-index: 9000;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end;
+  max-width: calc(100vw - 40px); padding: 10px 12px;
+  background: rgba(10, 14, 26, 0.95); border: 1px solid #f59e0b; border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6); backdrop-filter: blur(10px);
+}
+#esport-admin-bar button {
+  width: auto; margin: 0; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border-secondary);
+  background: rgba(255, 255, 255, 0.05); color: var(--text-primary); font-weight: 700; font-size: 0.9rem; cursor: pointer;
+}
+#esport-admin-bar button:hover { border-color: #f59e0b; }
+#esport-admin-bar .eab-edit, #esport-admin-bar .eab-save { background: linear-gradient(135deg, #f59e0b, #d97706); border-color: transparent; color: #0a0e1a; }
+#esport-admin-bar .eab-reset { color: var(--text-muted); font-weight: 500; }
+#esport-admin-bar .eab-hint { color: var(--text-secondary); font-size: 0.8rem; max-width: 360px; line-height: 1.3; }
+
+/* Zones modifiables */
+.esport-editing [data-edit-section] { outline: 2px dashed rgba(245, 158, 11, 0.45); outline-offset: 6px; }
+.esport-editing [data-edit-section]:focus-within { outline-color: #f59e0b; }
+.esport-editing [data-edit-section] *:focus { outline: none; }
+.esport-editing .details-row { display: table-row; } /* tous les détails visibles pour les modifier */
+.esport-editing .course-box:hover, .esport-editing .pilot-card:hover, .esport-editing .stat-card:hover { transform: none; }
+.esport-editing .is-hovered { outline: 2px solid #f59e0b !important; outline-offset: 2px; }
+.esport-editing .total-val { cursor: not-allowed; }
+
+/* Petits boutons qui apparaissent au-dessus d'un bloc survolé */
+#esport-item-tools {
+  position: absolute; z-index: 9001; display: flex; gap: 4px; padding: 4px;
+  background: #0f172a; border: 1px solid #f59e0b; border-radius: 8px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+}
+#esport-item-tools[hidden] { display: none; }
+#esport-item-tools button {
+  width: auto; margin: 0; padding: 4px 9px; min-width: 30px; border-radius: 6px; border: none; cursor: pointer;
+  background: rgba(255, 255, 255, 0.08); color: #fff; font-size: 0.85rem; font-weight: 700; line-height: 1.4;
+}
+#esport-item-tools button:hover { background: rgba(245, 158, 11, 0.3); }
+#esport-item-tools button.is-danger:hover { background: rgba(239, 68, 68, 0.45); }
+.eit-color-input { position: fixed; left: -100px; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+@media (max-width: 900px) {
+  #esport-admin-bar { right: 10px; bottom: 10px; max-width: calc(100vw - 20px); }
+  #esport-admin-bar .eab-hint { display: none; }
+}

@@ -6,12 +6,12 @@
   <title>Équipe eSport - MEKA SimRacing</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body class="portal-page page-esport">
+<body class="portal-page page-esport esport-loading">
 
   <div id="global-navbar"></div>
   <script type="module" src="nav.js" defer></script>
 
-  <header class="esport-header">
+  <header class="esport-header" data-edit-section="header">
     <img src="logos/mekasr-logo.png" alt="MEKA eSport Logo">
     <h1>MEKA SimRacing</h1>
     <p>L'excellence sur piste virtuelle, l'esprit d'équipe avant tout.</p>
@@ -20,13 +20,13 @@
   <main class="portal-content">
     
     <!-- PRÉSENTATION -->
-    <div class="course-box">
+    <div class="course-box" data-edit-section="intro">
       <h2>Qui sommes-nous ?</h2>
       <p class="esport-intro">Passion, rigueur et performance. L'écurie <strong>MEKA SimRacing</strong> réunit des pilotes engagés dans les championnats les plus exigeants comme l'ESTACUP. Au-delà du chrono, nous cultivons le partage et la stratégie pour porter nos couleurs au sommet.</p>
     </div>
 
     <!-- ROSTER -->
-    <div class="course-box">
+    <div class="course-box" data-edit-section="roster">
       <h2>Le Roster Officiel iRacing</h2>
       <div class="roster-grid">
         <div class="pilot-card" style="--c: #ec4899;">
@@ -61,7 +61,7 @@
     </div>
 
     <!-- CHAMPIONNATS EN COURS -->
-    <div class="course-box">
+    <div class="course-box" data-edit-section="championships">
       <h2>Les championnats en cours</h2>
       
       <!-- CHAMPIONNAT 1 : TFR -->
@@ -329,7 +329,7 @@
     </div>
 
     <!-- PALMARÈS & HISTORIQUE (CHRONOLOGIQUE INVERSÉ) -->
-    <div class="course-box">
+    <div class="course-box" data-edit-section="palmares">
       <h2>Palmarès & Historique des courses</h2>
       <div class="table-scroll">
         <table class="results-table">
@@ -369,7 +369,7 @@
             </tr>
 
             <!-- CFS GOFIR 2026 (GT3) -->
-            <tr class="clickable-row" onclick="toggleChampDetails()">
+            <tr class="clickable-row">
               <td>2026</td>
               <td><span class="badge-type is-champ">Championnat</span></td>
               <td><strong>CFS GoFiR</strong></td>
@@ -397,13 +397,13 @@
                     <span class="pos-p1">P1</span>
                     <span class="pos-top">P9</span>
                   </div>
-                  <span class="arrow-icon" id="arrow">▼</span>
+                  <span class="arrow-icon">▼</span>
                 </div>
               </td>
             </tr>
             
             <!-- DÉTAILS DÉROULANTS GT3 2026 -->
-            <tr class="details-row" id="champ-details-row">
+            <tr class="details-row">
               <td colspan="7">
                 <div class="details-content">
                   <div class="pilot-section-title">👤 Marin Tomczyk (Porsche 911 GT3 R - Split Access) :</div>
@@ -507,7 +507,7 @@
             </tr>
 
             <!-- CFE GOFIR 2025-2026 (GT4 AM) -->
-            <tr class="clickable-row" onclick="toggleGt4Details()">
+            <tr class="clickable-row">
               <td>2025-2026</td>
               <td><span class="badge-type is-champ">Championnat</span></td>
               <td><strong>CFE GoFiR</strong></td>
@@ -517,13 +517,13 @@
               <td>
                 <div class="result-cell-container">
                   <span class="pos-p2">P2 (AM)</span>
-                  <span class="arrow-icon" id="arrow-gt4">▼</span>
+                  <span class="arrow-icon">▼</span>
                 </div>
               </td>
             </tr>
 
             <!-- DÉTAILS DÉROULANTS GT4 2025-2026 -->
-            <tr class="details-row" id="gt4-details-row">
+            <tr class="details-row">
               <td colspan="7">
                 <div class="details-content">
                   <div class="pilot-section-title">🚗 Équipage Porsche 718 GT4 (Classement Final : 2ème - Amateur) :</div>
@@ -573,7 +573,7 @@
             </tr>
 
             <!-- CFE GOFIR 2024-2025 (PRO) -->
-            <tr class="clickable-row" onclick="togglePro2024Details()">
+            <tr class="clickable-row">
               <td>2024-2025</td>
               <td><span class="badge-type is-champ">Championnat</span></td>
               <td><strong>CFE GoFiR</strong></td>
@@ -583,13 +583,13 @@
               <td>
                 <div class="result-cell-container">
                   <span class="pos-top">P19 (PRO)</span>
-                  <span class="arrow-icon" id="arrow-pro2024">▼</span>
+                  <span class="arrow-icon">▼</span>
                 </div>
               </td>
             </tr>
 
             <!-- DÉTAILS DÉROULANTS PRO 2024-2025 -->
-            <tr class="details-row" id="pro2024-details-row">
+            <tr class="details-row">
               <td colspan="7">
                 <div class="details-content">
                   <div class="pilot-section-title">🏎️ Équipage Porsche 911 GT3 R (Classement Final : 19ème - PRO) :</div>
@@ -630,31 +630,7 @@
 
   </main>
 
-  <!-- Script d'interaction pour le dépliage -->
-  <script>
-    function toggleChampDetails() {
-      const row = document.getElementById('champ-details-row');
-      const arrow = document.getElementById('arrow');
-      const isVisible = row.style.display === 'table-row';
-      row.style.display = isVisible ? 'none' : 'table-row';
-      arrow.classList.toggle('open', !isVisible);
-    }
-
-    function toggleGt4Details() {
-      const row = document.getElementById('gt4-details-row');
-      const arrow = document.getElementById('arrow-gt4');
-      const isVisible = row.style.display === 'table-row';
-      row.style.display = isVisible ? 'none' : 'table-row';
-      arrow.classList.toggle('open', !isVisible);
-    }
-
-    function togglePro2024Details() {
-      const row = document.getElementById('pro2024-details-row');
-      const arrow = document.getElementById('arrow-pro2024');
-      const isVisible = row.style.display === 'table-row';
-      row.style.display = isVisible ? 'none' : 'table-row';
-      arrow.classList.toggle('open', !isVisible);
-    }
-  </script>
+  <!-- Contenu modifiable par les admins + dépliage des championnats -->
+  <script type="module" src="esport.js"></script>
 </body>
 </html>
