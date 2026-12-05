@@ -5,6 +5,7 @@ import {
   createUserWithEmailAndPassword,
   sendPasswordResetEmail,
   onAuthStateChanged,
+  signOut,
   setPersistence,
   browserLocalPersistence
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -67,6 +68,7 @@ const loginForm = $("loginForm");
 const registerForm = $("registerForm");
 const errorBox = $("error");
 const successBox = $("success");
+let isRegistering = false;
 
 function setError(msg) { if(errorBox) errorBox.textContent = msg; }
 function setSuccess(msg) { if(successBox) successBox.textContent = msg; if(msg) setError(""); }
@@ -157,6 +159,8 @@ if (registerForm) {
     btn.textContent = "Création du compte...";
     setError(""); setSuccess("");
 
+    // Le profil n'existe pas encore pendant l'inscription : on suspend la vérification de onAuthStateChanged
+    isRegistering = true;
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       const firebaseUser = userCredential.user;
@@ -209,9 +213,13 @@ if (registerForm) {
       }
 
       setSuccess("Compte créé avec succès !");
-      // La redirection est gérée plus bas
+      isRegistering = false;
+      setTimeout(() => redirectUser(false), 800);
     } catch (err) {
       console.error(err);
+      // Compte Auth créé mais profil refusé : on déconnecte pour ne pas laisser un compte sans profil
+      isRegistering = false;
+      if (auth.currentUser) await signOut(auth).catch(() => {});
       setError(normalizeAuthError(err));
       btn.disabled = false;
       btn.textContent = "Valider l'inscription";
@@ -309,19 +317,36 @@ function normalizeAuthError(err) {
 // ================= GESTION DES REDIRECTIONS AVEC DÉLAI ANTI-BOUCLE =================
 onAuthStateChanged(auth, async (user) => {
   if (user) {
+    if (isRegistering) return; // l'inscription gère elle-même la redirection
     localStorage.setItem("isLoggedIn", "true");
     try {
       let isAdmin = false;
+      let hasProfile = false;
       const userDoc = await getDoc(doc(db, "users", user.uid));
       if (userDoc.exists()) {
-        const userData = userDoc.data();
-        isAdmin = userData.admin === true;
+        hasProfile = true;
+        isAdmin = userDoc.data().admin === true;
       } else {
         const mapDoc = await getDoc(doc(db, "authMap", user.uid));
         if (mapDoc.exists()) {
           const mappedDoc = await getDoc(doc(db, "users", mapDoc.data().pilotUid));
-          if(mappedDoc.exists()) isAdmin = mappedDoc.data().admin === true;
+          if (mappedDoc.exists()) {
+            hasProfile = true;
+            isAdmin = mappedDoc.data().admin === true;
+          }
         }
+      }
+
+      // Compte de connexion sans profil (ex : membre supprimé par un admin) :
+      // on le déconnecte au lieu de le renvoyer en boucle vers la Driver's Room
+      if (!hasProfile) {
+        localStorage.removeItem("isLoggedIn");
+        localStorage.removeItem("redirectAfterLogin");
+        await signOut(auth);
+        setError("Ce compte n'a plus de profil sur le site (il a peut-être été supprimé). Contacte un administrateur sur le Discord.");
+        const btn = loginForm?.querySelector("button[type='submit']");
+        if (btn) { btn.disabled = false; btn.textContent = "Se connecter"; }
+        return;
       }
       
       const currentPath = window.location.pathname;

@@ -1077,7 +1077,7 @@ btnAddIncident?.addEventListener("click", async () => {
   
   const d = snap.data(); 
   const name = `${d.firstName || ""} ${d.lastName || ""}`.trim() || uid;
-  const before = d.licensePoints ?? 10; 
+  const before = d.licensePoints ?? 8; 
   const after = before - 1; // Pénalité de -1 par défaut
   
   selectedPilots.push({ uid, name, before, after }); 
@@ -1262,7 +1262,7 @@ async function loadIncidentHistory() {
           <div style="margin-bottom: 20px;">${pilotsHtml}</div>
 
           <div style="text-align: right; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 15px;">
-            <button class="btn-delete-incident" data-id="${inc.id}" data-pilotes='${JSON.stringify(inc.pilotes || [])}' style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid #ef4444; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: all 0.2s;" onmouseover="this.style.background='#ef4444'; this.style.color='#fff';" onmouseout="this.style.background='rgba(239, 68, 68, 0.1)'; this.style.color='#ef4444';">
+            <button class="btn-delete-incident" data-id="${inc.id}" data-pilotes="${escapeHtml(JSON.stringify(inc.pilotes || []))}" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid #ef4444; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: all 0.2s;" onmouseover="this.style.background='#ef4444'; this.style.color='#fff';" onmouseout="this.style.background='rgba(239, 68, 68, 0.1)'; this.style.color='#ef4444';">
               🗑️ SUPPRIMER ET RESTAURER LES POINTS
             </button>
           </div>
@@ -1296,7 +1296,7 @@ async function loadIncidentHistory() {
             const userRef = doc(db, "users", p.uid);
             const userSnap = await getDoc(userRef);
             if (userSnap.exists()) {
-              const curPts = userSnap.data().licensePoints ?? 10;
+              const curPts = userSnap.data().licensePoints ?? 8;
               const pointsPris = p.before - p.after; // ex: 8 - 6 = 2 (on lui a pris 2 points)
               await updateDoc(userRef, { licensePoints: curPts + pointsPris });
             }
@@ -1470,7 +1470,7 @@ function setupPilotsSection() {
       const d = p.data;
       const name = `${d.firstName || ""} ${d.lastName || ""}`.trim() || "(Sans nom)";
       const cls = d.licenseClass || "Rookie";
-      li.innerHTML = `<strong>${name}</strong><br><small>${d.email || ""}</small><br><small>Classe: ${cls} • E-Safety: ${d.licensePoints ?? 10} • E-Rating: ${d.eloRating ?? 1000}</small>`;
+      li.innerHTML = `<strong>${escapeHtml(name)}</strong><br><small>${escapeHtml(d.email || "")}</small><br><small>Classe: ${cls} • E-Safety: ${d.licensePoints ?? 8} • E-Rating: ${d.eloRating ?? 1000}</small>`;
       li.style.cursor = "pointer";
       li.onclick = () => selectPilot(p);
       list.appendChild(li);
@@ -1501,7 +1501,7 @@ function setupPilotsSection() {
     if(f_email) f_email.value = d.email || "";
     if(f_dob) f_dob.value   = toDateInput(d.dob || d.birthDate || d.birthday || d.dateNaissance || d.naissance);
     if(f_lid) f_lid.value   = d.licenceId || d.licenseId || "";
-    if(f_pts) f_pts.value   = (d.licensePoints ?? 10);
+    if(f_pts) f_pts.value   = (d.licensePoints ?? 8);
     if(f_cls) f_cls.value   = d.licenseClass || "Rookie";
     if(f_elo) f_elo.value   = d.eloRating ?? 1000;
   }
@@ -2029,7 +2029,7 @@ async function loadReclamations() {
                 if (snap.exists()) {
                    const d = snap.data();
                    if(!selectedPilots.some(sp => sp.uid === found.id)) {
-                       selectedPilots.push({ uid: found.id, name: found.name, before: d.licensePoints ?? 10, after: (d.licensePoints ?? 10) - 1 });
+                       selectedPilots.push({ uid: found.id, name: found.name, before: d.licensePoints ?? 8, after: (d.licensePoints ?? 8) - 1 });
                    }
                 }
              }
@@ -2082,7 +2082,7 @@ async function loadReclamations() {
               if (snap.exists()) {
                  const d = snap.data();
                  if(!selectedPilots.some(sp => sp.uid === found.id)) {
-                     selectedPilots.push({ uid: found.id, name: found.name, before: d.licensePoints ?? 10, after: (d.licensePoints ?? 10) - 1 });
+                     selectedPilots.push({ uid: found.id, name: found.name, before: d.licensePoints ?? 8, after: (d.licensePoints ?? 8) - 1 });
                  }
               }
            }

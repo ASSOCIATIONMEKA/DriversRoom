@@ -941,7 +941,7 @@ async function refreshTeamDashboard() {
       number: data.raceNumber,
       teamName: data.teamName.trim(), 
       elo: userData.eloRating || 1000,
-      safety: userData.licensePoints || 8,
+      safety: userData.licensePoints ?? 8,
       license: userData.licenseClass || userData.licenceClass || "Rookie",
       points: pilotPoints,
       wins: pilotWins,
@@ -1083,7 +1083,7 @@ async function refreshTeamDashboard() {
     btn.addEventListener("click", async (e) => {
       const teamToRemove = e.target.getAttribute("data-team");
       if (window.showConfirm) {
-        if (!(await window.showConfirm(`Retirer l'équipe sœur "${teamToRemove}" ?`))) return;
+        if (!(await window.showConfirm(`Retirer l'équipe sœur "${escapeHtml(teamToRemove)}" ?`))) return;
       } else {
         if (!confirm(`Retirer l'équipe sœur "${teamToRemove}" ?`)) return;
       }
@@ -1276,7 +1276,7 @@ async function loadEstacupForm(userData) {
             let membersCount = 0;
             teamSnap.forEach(d => { if (d.id !== currentUid) membersCount++; });
             if (membersCount >= 3) {
-              if (window.showToast) window.showToast(`❌ L'équipe "${team}" est déjà complète (3 pilotes max).`, "error");
+              if (window.showToast) window.showToast(`❌ L'équipe "${escapeHtml(team)}" est déjà complète (3 pilotes max).`, "error");
               btn.disabled = false;
               btn.textContent = "🏁 Valider mon inscription";
               return;

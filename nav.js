@@ -18,6 +18,10 @@ const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
 const auth = getAuth(app);
 const db = getFirestore(app);
 
+// Neutralise le HTML dans les textes saisis par les membres (noms...) avant affichage
+const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+window.escapeHtml = escapeHtml;
+
 function injectNavbar() {
     // Évite les doublons d'injection si la fonction est appelée deux fois
     if (document.querySelector(".top-navbar")) return;
@@ -120,17 +124,17 @@ function injectNavbar() {
                 const userDoc = await getDoc(doc(db, "users", user.uid));
                 const userData = userDoc.data();
                 
-                const firstName = userData ? userData.firstName : "Pilote";
-                const lastName = userData ? userData.lastName : "";
+                const firstName = String(userData?.firstName || "Pilote");
+                const lastName = String(userData?.lastName || "");
                 const isAdmin = userData && userData.admin === true;
 
                 authZone.innerHTML = `
                   <div class="dropdown">
-                    <a href="#" class="dropbtn" style="color: #10B981; font-weight: 700;">👤 ${firstName.toUpperCase()} ▾</a>
+                    <a href="#" class="dropbtn" style="color: #10B981; font-weight: 700;">👤 ${escapeHtml(firstName.toUpperCase())} ▾</a>
                     <div class="dropdown-content" style="min-width: 180px;">
                       
                       <div class="dropdown-user-name" style="padding: 12px 16px; font-weight: 700; color: var(--accent-primary); border-bottom: 1px solid var(--border-primary); font-size: 0.85rem; cursor: default; user-select: none; background: rgba(255, 255, 255, 0.02);">
-                        ${firstName.toUpperCase()} ${lastName.toUpperCase()}
+                        ${escapeHtml(firstName.toUpperCase())} ${escapeHtml(lastName.toUpperCase())}
                       </div>
                       
                       <a href="profile.html">Mon Profil</a>

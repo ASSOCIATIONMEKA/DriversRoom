@@ -1,6 +1,6 @@
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // 🔧 Config Firebase
 const firebaseConfig = {
@@ -19,6 +19,9 @@ const db = getFirestore(app);
 
 const $ = (id) => document.getElementById(id);
 let currentUser = null;
+
+// Neutralise le HTML dans les textes saisis par les membres (noms, emails...) avant affichage
+const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 function showMsg(text, type = "success") {
   const box = $("msgBox");
@@ -85,9 +88,10 @@ async function loadAllUsers() {
     usersList.forEach((data) => {
       const uid = data.uid;
       
-      const firstName = data.firstName || "Inconnu";
-      const lastName = data.lastName || "";
-      const email = data.email || "Non renseigné";
+      // Valeurs échappées : elles sont insérées telles quelles dans le HTML du tableau
+      const firstName = escapeHtml(data.firstName || "Inconnu");
+      const lastName = escapeHtml(data.lastName || "");
+      const email = escapeHtml(data.email || "Non renseigné");
       const isAdmin = data.admin === true;
       const role = data.role || "Pilote"; // Récupération du rôle
       const license = data.licenseClass || data.licenceClass || data.licence || "Rookie";
@@ -95,7 +99,7 @@ async function loadAllUsers() {
 
       // 🟢 Récupération du M-Rating et M-Safety (Valeurs par défaut si inexistant)
       const eloRating = data.eloRating ?? 1000;
-      const licensePoints = data.licensePoints ?? 10;
+      const licensePoints = data.licensePoints ?? 8;
 
       const tr = document.createElement("tr");
       tr.style.borderBottom = "1px solid var(--border-primary)";
@@ -109,7 +113,7 @@ async function loadAllUsers() {
         : "background: linear-gradient(135deg, var(--accent-success), #16a34a); font-size: 0.8rem; padding: 0.5rem 1rem;";
 
       const deleteButtonHtml = isSelf ? '' : `
-        <button class="btn-delete-user" data-uid="${uid}" data-name="${firstName} ${lastName}" style="background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; border-radius: 6px; cursor: pointer; padding: 0.4rem 0.6rem; transition: 0.2s; font-size: 1.1rem; display: inline-flex; align-items: center; justify-content: center; height: 35px;" title="Supprimer le compte">
+        <button class="btn-delete-user" data-uid="${uid}" data-name="${firstName} ${lastName}" data-email="${escapeHtml(data.email || "")}" style="background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; border-radius: 6px; cursor: pointer; padding: 0.4rem 0.6rem; transition: 0.2s; font-size: 1.1rem; display: inline-flex; align-items: center; justify-content: center; height: 35px;" title="Supprimer le compte">
           🗑️
         </button>
       `;
@@ -208,11 +212,12 @@ async function loadAllUsers() {
       btn.addEventListener("click", async (e) => {
         const targetUid = e.currentTarget.getAttribute("data-uid");
         const pilotName = e.currentTarget.getAttribute("data-name");
-        
-        const confirmation = await showConfirm(`⚠️ ATTENTION ⚠️<br><br>Êtes-vous sûr de vouloir supprimer DÉFINITIVEMENT le profil de <strong>${pilotName}</strong> ?<br><br>Cette action est irréversible.`);
-if (confirmation) {
-  await deleteUserAccount(targetUid);
-}
+        const pilotEmail = e.currentTarget.getAttribute("data-email");
+
+        const confirmation = await showConfirm(`⚠️ ATTENTION ⚠️<br><br>Êtes-vous sûr de vouloir supprimer DÉFINITIVEMENT le profil de <strong>${escapeHtml(pilotName)}</strong> ?<br><br>Cette action est irréversible.`);
+        if (confirmation) {
+          await deleteUserAccount(targetUid, pilotName, pilotEmail);
+        }
       });
     });
 
@@ -303,12 +308,30 @@ async function updateLicense(uid, newLicense) {
   }
 }
 
-// 🗑️ Supprimer un membre de la base de données
-async function deleteUserAccount(uid) {
+// 🗑️ Supprimer un membre
+// Le site supprime le profil Firestore + ses liens authMap. Le compte de connexion
+// (Firebase Auth) ne peut pas être supprimé depuis le navigateur sur le plan Spark :
+// l'admin doit le supprimer dans la console (Authentication > Utilisateurs).
+// En attendant, ce compte ne peut plus se connecter au site (login.js le déconnecte).
+async function deleteUserAccount(uid, name = "", email = "") {
   try {
+    // Liens authMap : le compte Auth lui-même, ou ceux qui pointent vers ce profil
+    const mapSnap = await getDocs(query(collection(db, "authMap"), where("pilotUid", "==", uid)));
+    const mapIds = new Set(mapSnap.docs.map(d => d.id));
+    mapIds.add(uid);
+    await Promise.all([...mapIds].map(id => deleteDoc(doc(db, "authMap", id))));
+
     await deleteDoc(doc(db, "users", uid));
-    showMsg("Le profil a été supprimé avec succès.");
     await loadAllUsers();
+
+    const authUids = [...mapIds].join(", ");
+    await showConfirm(
+      `✅ Profil de <strong>${escapeHtml(name)}</strong> supprimé du site.<br><br>` +
+      `Dernière étape : supprime aussi son compte de connexion dans la ` +
+      `<a href="https://console.firebase.google.com/project/estacupbymeka/authentication/users" target="_blank" rel="noopener">console Firebase → Authentication</a>` +
+      `${email ? `<br>(email : <strong>${escapeHtml(email)}</strong>)` : `<br>(UID : ${escapeHtml(authUids)})`}.<br><br>` +
+      `En attendant, ce compte ne peut plus se connecter au site.`
+    );
   } catch (err) {
     console.error("Erreur lors de la suppression :", err);
     showMsg("Erreur lors de la suppression du compte.", "error");
