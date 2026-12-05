@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Page introuvable · MEKA SimRacing</title>
+  <meta name="robots" content="noindex">
+  <script>
+    // GitHub affiche cette page pour toute adresse inconnue, même dans un sous-dossier
+    // (ex. /DriversRoom/a/b/c). On ramène l'adresse au dossier du site pour que les liens,
+    // les images et le menu fonctionnent. Si le site change d'adresse, modifier SITE_ROOT.
+    (function () {
+      var SITE_ROOT = "/DriversRoom/";
+      var p = location.pathname;
+      var root = p.indexOf(SITE_ROOT) === 0 ? SITE_ROOT : "/";
+      if (p.slice(0, p.lastIndexOf("/") + 1) !== root) {
+        history.replaceState(null, "", root + "404.html");
+      }
+    })();
+  </script>
+  <!-- Favicon -->
+  <meta name="theme-color" content="#0b0f1a">
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="portal-page page-404">
+
+  <!-- Injection dynamique de la navbar -->
+  <div id="global-navbar"></div>
+  <script type="module" src="nav.js" defer></script>
+
+  <main class="portal-content">
+    <section class="course-box notfound-box">
+      <div class="notfound-flag" aria-hidden="true">
+        <svg viewBox="30 70 275 160"><g fill="currentColor">
+          <path d="M50 77h48l-15 36H35z"/><path d="M150 77h48l-15 36h-48z"/><path d="M250 77h48l-15 36h-48z"/>
+          <path d="M87 114h48l-15 36H72z"/><path d="M187 114h48l-15 36h-48z"/>
+          <path d="M225 151h48l-15 36h-48z"/><path d="M162 187h48l-15 36h-48z"/>
+        </g></svg>
+      </div>
+      <p class="notfound-code">404</p>
+      <h1>Sortie de piste !</h1>
+      <p class="notfound-text">
+        Cette page n'existe pas ou a été déplacée. Pas de pénalité, on te remet sur la bonne trajectoire.
+      </p>
+      <div class="notfound-actions">
+        <a href="index.html" class="hero-btn btn-violet">Retour à l'accueil</a>
+        <a href="estacup-s10.html" class="hero-btn btn-green">Driver's Room S10</a>
+      </div>
+      <p class="notfound-help">
+        Un lien cassé sur le site ? Signale-le-nous sur la page <a href="contact.html" class="text-link">contact</a>.
+      </p>
+    </section>
+  </main>
+
+</body>
+</html>
