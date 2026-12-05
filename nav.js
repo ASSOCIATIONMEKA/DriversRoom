@@ -22,6 +22,19 @@ const db = getFirestore(app);
 const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 window.escapeHtml = escapeHtml;
 
+// Met en évidence, dans le menu, le lien de la page affichée (et "Nos compétitions" pour une saison)
+function markActiveNavLink(root = document.getElementById("navLinks")) {
+    if (!root) return;
+    const page = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+    root.querySelectorAll("a[href]").forEach(a => {
+        const href = (a.getAttribute("href") || "").toLowerCase();
+        if (href !== page) return;
+        a.classList.add("is-active");
+        a.setAttribute("aria-current", "page");
+        a.closest(".dropdown")?.querySelector(".dropbtn")?.classList.add("is-active");
+    });
+}
+
 function injectNavbar() {
     // Évite les doublons d'injection si la fonction est appelée deux fois
     if (document.querySelector(".top-navbar")) return;
@@ -52,7 +65,7 @@ function injectNavbar() {
           </div>
 
           <a href="index.html">ACCUEIL</a>
-          <a href="https://www.helloasso.com/associations/meka" target="_blank" rel="noopener noreferrer">L'ASSOCIATION</a>
+          <a href="https://www.helloasso.com/associations/meka" target="_blank" rel="noopener noreferrer" title="Ouvre la page de l'association sur HelloAsso (autre site)">L'ASSOCIATION <svg class="ico nav-ext" aria-label="site externe"><use href="#i-external"></use></svg></a>
           
           <div class="dropdown">
             <a href="#" class="dropbtn" onclick="return false;">NOS COMPÉTITIONS ▾</a>
@@ -95,6 +108,8 @@ function injectNavbar() {
     } else {
         document.body.insertAdjacentHTML('afterbegin', navbarHTML);
     }
+
+    markActiveNavLink();
 
     // === NOUVEAU : Logique d'ouverture/fermeture du Menu Burger ===
     const mobileBtn = document.getElementById("mobileMenuBtn");
@@ -146,6 +161,7 @@ function injectNavbar() {
                     </div>
                   </div>
                 `;
+                markActiveNavLink(authZone);
 
                 document.getElementById("nav-logout-btn").addEventListener("click", (e) => {
                     e.preventDefault();
@@ -161,6 +177,7 @@ function injectNavbar() {
         } else {
             localStorage.removeItem("isLoggedIn");
             authZone.innerHTML = `<a href="login.html" class="nav-btn-login">CONNEXION</a>`;
+            markActiveNavLink(authZone);
         }
     });
 }
@@ -188,6 +205,8 @@ const ICONS = {
   message: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
   scale: '<path d="M12 3v18M5 21h14M3 7h18"/><path d="M6 7l-3 7a3 3 0 0 0 6 0L6 7zM18 7l-3 7a3 3 0 0 0 6 0l-3-7z"/>',
   "arrow-right": '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  external: '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
   "check-circle": '<circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
   "x-circle": '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/>',
@@ -310,12 +329,120 @@ function convertEmojis(root) {
   nodes.forEach(replaceEmojisInTextNode);
 }
 
+// ====== LEXIQUE : petite icône ⓘ à côté du jargon, avec une explication ======
+// Ajoutée automatiquement aux titres, en-têtes de tableau et textes en gras qui contiennent un de ces mots.
+// On peut aussi la forcer sur n'importe quel élément : <span data-term="split">split unique</span>
+// Pour modifier une explication, changer le texte "text" ci-dessous.
+const GLOSSARY = [
+  { key: "mrating", label: "M-Rating", re: /\bM-Rating\b|\bElo\b/i,
+    text: "Note de niveau, sur le principe du classement Elo aux échecs. Tout le monde démarre à 1000 : elle monte quand vous finissez devant des pilotes mieux notés, et baisse dans le cas inverse. Elle s'ajuste après chaque course officielle." },
+  { key: "msafety", label: "M-Safety", re: /\bM-Safety\b|points? de licence/i,
+    text: "Note de propreté en piste (vos points de licence). Tout le monde démarre à 8. Elle baisse à chaque pénalité ou comportement antisportif et remonte en roulant proprement. 8 ou plus : exemplaire · 5 à 7 : sous surveillance · moins de 5 : critique." },
+  { key: "licenceid", label: "Licence ID", re: /\bLicen[cs]e ID\b/i,
+    text: "Votre numéro de pilote MEKA, unique, créé automatiquement avec votre compte." },
+  { key: "licence", label: "Licence", re: /classe de licence|\blicen[cs]e\b|\bRookie\b|\bChallenger\b/i,
+    text: "Votre catégorie de pilote, attribuée par les organisateurs : Rookie (débutant), Challenger (intermédiaire) ou Pro (confirmé). Chaque catégorie a son propre classement." },
+  { key: "joker", label: "Course joker", re: /\bjoker\b/i,
+    text: "Votre plus mauvais résultat de la saison est retiré du total de points. Cochez la case pour voir le classement calculé ainsi." },
+  { key: "split", label: "Split", re: /\bsplit\b/i,
+    text: "Groupe de course. Quand il y a trop de pilotes pour un seul serveur, la grille est divisée en plusieurs courses (splits). « Split unique » : tout le monde court ensemble." },
+  { key: "steam", label: "Steam ID", re: /\bSteam ID\b/i,
+    text: "Votre identifiant Steam à 17 chiffres (il commence par 7656119…). Il sert à vous inscrire sur le serveur de course. Vous le trouvez dans Steam, menu Compte > Détails du compte." }
+];
+const TERM_AUTO = "h2,h3,h4,h5,th,strong,dt";
+const TERM_SKIP = "nav,footer,button,a,select,option,textarea,input,[contenteditable],[data-edit-section],.term-tip,.no-glossary";
+
+function findTerm(text) { return GLOSSARY.find(t => t.re.test(text)); }
+
+function addTermInfo(el, term) {
+  if (!term || el.querySelector(":scope > .term-info")) return;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "term-info";
+  btn.dataset.termKey = term.key;
+  btn.setAttribute("aria-label", `Explication : ${term.label}`);
+  btn.innerHTML = '<svg class="ico" aria-hidden="true"><use href="#i-info"></use></svg>';
+  el.appendChild(btn);
+}
+
+function annotateTerms(root) {
+  if (!root || root.nodeType !== Node.ELEMENT_NODE || root.closest(TERM_SKIP)) return;
+  const candidates = [];
+  if (root.matches(`${TERM_AUTO},[data-term]`)) candidates.push(root);
+  root.querySelectorAll(`${TERM_AUTO},[data-term]`).forEach(el => candidates.push(el));
+  candidates.forEach(el => {
+    if (el.closest(TERM_SKIP)) return;
+    if (el.dataset.term) { addTermInfo(el, GLOSSARY.find(t => t.key === el.dataset.term)); return; }
+    const text = (el.textContent || "").trim();
+    if (!text || text.length > 45) return;                 // seulement les libellés courts
+    if (el.querySelector(TERM_AUTO + ",[data-term]")) return; // l'enfant portera l'icône
+    addTermInfo(el, findTerm(text));
+  });
+}
+
+function initGlossaryTips() {
+  const tip = document.createElement("div");
+  tip.className = "term-tip";
+  tip.setAttribute("role", "tooltip");
+  tip.hidden = true;
+  document.body.appendChild(tip);
+  let current = null;
+
+  const show = (btn) => {
+    const term = GLOSSARY.find(t => t.key === btn.dataset.termKey);
+    if (!term) return;
+    current = btn;
+    tip.innerHTML = `<strong>${escapeHtml(term.label)}</strong><span>${escapeHtml(term.text)}</span>`;
+    tip.hidden = false;
+    const r = btn.getBoundingClientRect();
+    const w = Math.min(320, window.innerWidth - 24);
+    tip.style.width = `${w}px`;
+    const left = Math.max(12, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - 12));
+    tip.style.left = `${left}px`;
+    const below = r.bottom + 10 + tip.offsetHeight < window.innerHeight;
+    tip.style.top = `${below ? r.bottom + 8 : r.top - tip.offsetHeight - 8}px`;
+    btn.setAttribute("aria-expanded", "true");
+  };
+  const hide = () => {
+    if (current) current.setAttribute("aria-expanded", "false");
+    current = null;
+    tip.hidden = true;
+  };
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest(".term-info");
+    if (btn) {
+      e.preventDefault(); e.stopPropagation();
+      current === btn ? hide() : show(btn);
+    } else if (current && !e.target.closest(".term-tip")) hide();
+  }, true);
+  document.addEventListener("pointerover", (e) => {
+    const btn = e.target.closest?.(".term-info");
+    if (btn && e.pointerType === "mouse") show(btn);
+  });
+  document.addEventListener("pointerout", (e) => {
+    if (e.pointerType === "mouse" && e.target.closest?.(".term-info") && !e.relatedTarget?.closest?.(".term-info")) hide();
+  });
+  document.addEventListener("focusin", (e) => { if (e.target.matches?.(".term-info")) show(e.target); });
+  document.addEventListener("focusout", (e) => { if (e.target.matches?.(".term-info")) hide(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") hide(); });
+  window.addEventListener("scroll", hide, { passive: true });
+  window.addEventListener("resize", hide);
+}
+
 function initEmojiIcons() {
   convertEmojis(document.body);
+  annotateTerms(document.body);
+  initGlossaryTips();
   new MutationObserver((mutations) => {
     for (const m of mutations) {
-      if (m.type === "characterData") convertEmojis(m.target);
-      else m.addedNodes.forEach(convertEmojis);
+      if (m.type === "characterData") {
+        convertEmojis(m.target);
+        annotateTerms(m.target.parentElement);
+      } else {
+        m.addedNodes.forEach(convertEmojis);
+        m.addedNodes.forEach(n => annotateTerms(n.nodeType === Node.ELEMENT_NODE ? n : n.parentElement));
+      }
     }
   }).observe(document.body, { childList: true, subtree: true, characterData: true });
 }

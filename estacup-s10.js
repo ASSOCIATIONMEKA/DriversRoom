@@ -1226,7 +1226,7 @@ async function loadEstacupForm(userData) {
             <option value="licence">Je roulerai avec la livrée neutre aux couleurs de ma licence</option>
           </select>
 
-          <button id="btnSubmitSignup" class="btn-validate" style="width: 100%; margin-top: 15px;">🏁 Valider mon inscription</button>
+          <button id="btnSubmitSignup" class="btn-validate" style="width: 100%; margin-top: 15px;">🏁 Envoyer mon inscription</button>
         </div>
       `;
 
@@ -1282,7 +1282,7 @@ async function loadEstacupForm(userData) {
             if (membersCount >= 3) {
               if (window.showToast) window.showToast(`❌ L'équipe "${escapeHtml(team)}" est déjà complète (3 pilotes max).`, "error");
               btn.disabled = false;
-              btn.textContent = "🏁 Valider mon inscription";
+              btn.textContent = "🏁 Envoyer mon inscription";
               return;
             }
           }
@@ -1295,7 +1295,7 @@ async function loadEstacupForm(userData) {
           if (numberTaken) {
             if (window.showToast) window.showToast(`❌ Le numéro #${num} vient d'être réservé par un autre pilote !`, "error");
             btn.disabled = false;
-            btn.textContent = "🏁 Valider mon inscription";
+            btn.textContent = "🏁 Envoyer mon inscription";
             return;
           }
 
@@ -1341,7 +1341,7 @@ async function loadEstacupForm(userData) {
           console.error("Erreur inscription:", err);
           if (window.showToast) window.showToast("❌ Erreur lors de l'enregistrement.", "error");
           btn.disabled = false;
-          btn.textContent = "🏁 Valider mon inscription";
+          btn.textContent = "🏁 Envoyer mon inscription";
         }
       };
       return;

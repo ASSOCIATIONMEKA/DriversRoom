@@ -34,10 +34,73 @@
   <header class="hero-section">
     <h1>MEKA SimRacing</h1>
     <p>La communauté de passionnés, des courses engagées et du fair-play !</p>
-    <a href="https://discord.gg/jB6yDhQFyw" target="_blank" class="hero-btn">Rejoindre le Discord</a>
   </header>
 
   <main class="portal-content">
+
+    <!-- ORIENTATION : 3 parcours selon le visiteur -->
+    <nav class="path-grid" aria-label="Que voulez-vous faire ?">
+      <div class="path-card is-race">
+        <div class="path-icon"><svg class="ico"><use href="#i-steering"></use></svg></div>
+        <h2>Je veux courir</h2>
+        <p>Rejoins la grille de l'ESTACUP : crée ton compte, puis inscris-toi à la saison depuis ta Driver's Room.</p>
+        <div class="path-links">
+          <a href="login.html" class="path-btn">Créer mon compte</a>
+          <a href="#competitions" class="path-link">Comment ça marche ?</a>
+        </div>
+      </div>
+      <div class="path-card is-follow">
+        <div class="path-icon"><svg class="ico"><use href="#i-trophy"></use></svg></div>
+        <h2>Je veux suivre</h2>
+        <p>Les résultats, le classement, la prochaine course et les courses en direct sur Twitch.</p>
+        <div class="path-links">
+          <a href="#next-race" class="path-btn" id="path-follow-btn">Résultats et prochaine course</a>
+          <a href="https://twitch.tv/asso_meka" target="_blank" rel="noopener noreferrer" class="path-link">Live Twitch <svg class="ico"><use href="#i-external"></use></svg></a>
+        </div>
+      </div>
+      <div class="path-card is-partner">
+        <div class="path-icon"><svg class="ico"><use href="#i-users"></use></svg></div>
+        <h2>Je suis une entreprise</h2>
+        <p>Soutenez des étudiants ingénieurs passionnés et gagnez en visibilité auprès de la communauté.</p>
+        <div class="path-links">
+          <a href="partenaires.html" class="path-btn">Nos partenaires</a>
+          <a href="contact.html" class="path-link">Nous contacter</a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- PROCHAINE COURSE (compte à rebours, rempli par le script en bas de page) -->
+    <section class="countdown-banner next-race-top" id="next-race">
+      <div class="countdown-header">
+        <span class="pulse-dot"></span> Prochaine manche : <span id="cd-race-name">Recherche en cours...</span>
+      </div>
+      <p class="next-race-date" id="cd-race-date"></p>
+      <div class="countdown-timer" id="silverstone-countdown-container">
+        <div class="time-box">
+          <span class="time-val" id="cd-days">--</span>
+          <span class="time-label">Jours</span>
+        </div>
+        <span class="time-sep">:</span>
+        <div class="time-box">
+          <span class="time-val" id="cd-hours">--</span>
+          <span class="time-label">Heures</span>
+        </div>
+        <span class="time-sep">:</span>
+        <div class="time-box">
+          <span class="time-val" id="cd-mins">--</span>
+          <span class="time-label">Minutes</span>
+        </div>
+        <span class="time-sep">:</span>
+        <div class="time-box">
+          <span class="time-val" id="cd-secs">--</span>
+          <span class="time-label">Secondes</span>
+        </div>
+      </div>
+      <div class="next-race-actions">
+        <a href="estacup-s10.html" class="path-btn">Confirmer ma présence</a>
+        <a href="https://twitch.tv/asso_meka" target="_blank" rel="noopener noreferrer" class="path-link">Suivre en direct sur Twitch <svg class="ico"><use href="#i-external"></use></svg></a>
+      </div>
+    </section>
 
     <!-- RÉSULTATS ESTACUP S10 : rempli par le script en bas de page (reste caché tant qu'aucune course n'est publiée) -->
     <section class="course-box results-box" id="s10-results" hidden>
@@ -116,7 +179,14 @@
     
     <div class="course-box" id="competitions">
       <h2>L'ESTACUP - Notre Championnat Phare</h2>
-      <p>Que vous soyez un pilote Rookie, Challenger ou Pro, vous avez votre place sur la grille de départ de l'ESTACUP. Rejoignez une grille compétitive et fair-play !</p>
+      <p>Que vous soyez un pilote <span data-term="licence">Rookie, Challenger ou Pro</span>, vous avez votre place sur la grille de départ de l'ESTACUP. Rejoignez une grille compétitive et fair-play !</p>
+
+      <ol class="join-steps">
+        <li><strong>Crée ton compte</strong> sur le site, puis connecte-toi à ta Driver's Room.</li>
+        <li><strong>Adhère à MEKA</strong> ou règle les 5 € d'inscription sur <a href="https://www.helloasso.com/associations/meka" target="_blank" rel="noopener noreferrer">HelloAsso <svg class="ico"><use href="#i-external"></use></svg></a>.</li>
+        <li><strong>Inscris-toi à la saison</strong> dans ta Driver's Room : équipe, numéro, livrée.</li>
+        <li><strong>Avant chaque course</strong>, confirme ta présence (ouvert 7 jours avant, fermé le mardi à 16 h).</li>
+      </ol>
 
       <!-- APERÇU DYNAMIQUE & CHIFFRES CLÉS -->
       <div class="stats-grid">
@@ -138,34 +208,6 @@
         </div>
       </div>
 
-      <!-- BANNIÈRE COMPTE À REBOURS -->
-      <div class="countdown-banner">
-        <div class="countdown-header">
-          <span class="pulse-dot"></span> Prochaine Manche : <span id="cd-race-name">Recherche en cours...</span>
-        </div>
-        <div class="countdown-timer" id="silverstone-countdown-container">
-          <div class="time-box">
-            <span class="time-val" id="cd-days">--</span>
-            <span class="time-label">Jours</span>
-          </div>
-          <span class="time-sep">:</span>
-          <div class="time-box">
-            <span class="time-val" id="cd-hours">--</span>
-            <span class="time-label">Heures</span>
-          </div>
-          <span class="time-sep">:</span>
-          <div class="time-box">
-            <span class="time-val" id="cd-mins">--</span>
-            <span class="time-label">Minutes</span>
-          </div>
-          <span class="time-sep">:</span>
-          <div class="time-box">
-            <span class="time-val" id="cd-secs">--</span>
-            <span class="time-label">Secondes</span>
-          </div>
-        </div>
-      </div>
-
       <!-- BLOC DYNAMIQUE PRÉSENCE COURSE (Géré par JS) -->
       <div id="next-race-registration-block" class="course-box box-green race-signup" style="display: none;">
         <h2><span class="pulse-dot is-green"></span> Inscriptions Ouvertes : <span id="nr-title">...</span></h2>
@@ -179,7 +221,7 @@
             <li><svg class="ico"><use href="#i-calendar"></use></svg> <strong>Date :</strong> <span id="nr-date">...</span></li>
             <li><svg class="ico"><use href="#i-clock"></use></svg> <strong>Briefing :</strong> <span id="nr-time">...</span></li>
             <li class="race-info-full">
-              <svg class="ico"><use href="#i-users"></use></svg> <strong>Pilotes confirmés :</strong> <span id="nr-count" class="race-count">0</span> <span class="race-capacity">/ 34 places (Split Unique)</span>
+              <svg class="ico"><use href="#i-users"></use></svg> <strong>Pilotes confirmés :</strong> <span id="nr-count" class="race-count">0</span> <span class="race-capacity">/ 34 places (<span data-term="split">split unique</span>)</span>
             </li>
           </ul>
         </div>
@@ -478,13 +520,17 @@
       const nextRace = racesList.find(r => r.dateObj >= now);
       
       if (!nextRace) {
-          document.getElementById("cd-race-name").textContent = "Saison Terminée";
-          document.getElementById("cd-days").textContent = "0";
+          document.getElementById("cd-race-name").textContent = "Saison terminée";
+          document.getElementById("cd-race-date").textContent = "Merci à tous ! Rendez-vous pour la prochaine saison.";
+          document.getElementById("silverstone-countdown-container").hidden = true;
+          document.querySelector(".next-race-actions a[href='estacup-s10.html']")?.remove();
           return;
       }
 
       // --- 1. COMPTE A REBOURS DYNAMIQUE ---
       document.getElementById("cd-race-name").textContent = `${nextRace.title} (${nextRace.track})`;
+      document.getElementById("cd-race-date").textContent =
+        `${nextRace.dateObj.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}${nextRace.time ? ` · briefing à ${nextRace.time}` : ""}`;
       const targetTime = nextRace.dateObj.getTime();
       
       setInterval(() => {

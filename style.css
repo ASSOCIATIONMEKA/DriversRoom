@@ -277,6 +277,14 @@ ul li:hover::before{transform:scaleY(1)}
 .nav-links { display: flex; gap: 2rem; margin-left: auto; margin-right: 2rem; align-items: center; }
 .nav-links a { color: white; text-decoration: none; font-weight: 600; font-size: 0.9rem; transition: color 0.2s; white-space: nowrap; }
 .nav-links a:hover { color: var(--accent-primary); }
+/* Page en cours : soulignée dans le menu */
+.nav-links > a.is-active, .nav-links .dropbtn.is-active { color: #38bdf8; box-shadow: inset 0 -2px 0 #38bdf8; padding-bottom: 4px; }
+.dropdown-content a.is-active { color: #38bdf8; background: rgba(56, 189, 248, 0.1); border-radius: 8px; }
+.nav-btn-login.is-active { box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.6); }
+.nav-ext { margin-left: 2px; opacity: 0.75; }
+@media (max-width: 900px) {
+  .nav-links > a.is-active, .nav-links .dropbtn.is-active { box-shadow: inset 3px 0 0 #38bdf8; padding-left: 10px; }
+}
 
 .dropdown { position: relative; display: inline-block; padding-bottom: 20px; margin-bottom: -20px; }
 .dropdown-content {
@@ -742,6 +750,63 @@ div:has(> #adminViewToggle),
 .time-val { font-size: 3rem; font-weight: 800; color: #fde68a; font-variant-numeric: tabular-nums; line-height: 1; text-shadow: 0 0 15px rgba(245, 158, 11, 0.4); }
 .time-label { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 0.5rem; }
 .time-sep { font-size: 2.5rem; font-weight: bold; color: rgba(255, 255, 255, 0.2); margin-top: -1.5rem; }
+/* Accueil : 3 parcours (courir / suivre / entreprise) */
+.path-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; margin: 0 0 1.5rem; }
+.path-card {
+  --path: #6366f1;
+  display: flex; flex-direction: column; gap: 0.5rem; padding: 1.4rem 1.3rem 1.2rem; border-radius: 1rem;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--path) 16%, rgba(15, 23, 42, 0.92)), rgba(15, 23, 42, 0.9));
+  border: 1px solid color-mix(in srgb, var(--path) 40%, transparent);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); transition: transform 0.2s, border-color 0.2s;
+}
+.path-card:hover { transform: translateY(-3px); border-color: var(--path); }
+.path-card.is-race { --path: #10b981; }
+.path-card.is-follow { --path: #f59e0b; }
+.path-card.is-partner { --path: #38bdf8; }
+.path-icon {
+  width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--path) 20%, transparent); color: var(--path);
+}
+.path-icon .ico { width: 24px; height: 24px; }
+.page-home .path-card h2 { margin: 0.3rem 0 0; padding: 0; border: none; font-size: 1.25rem; color: #fff; -webkit-text-fill-color: #fff; background: none; text-align: left; }
+.page-home .path-card p { margin: 0; color: #cbd5e1; font-size: 0.92rem; line-height: 1.5; flex-grow: 1; }
+.path-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin-top: 0.6rem; }
+.path-btn {
+  display: inline-block; padding: 0.6rem 1.1rem; border-radius: 0.6rem; font-weight: 700; font-size: 0.9rem;
+  color: #0b0f1a; background: var(--path, #6366f1); text-decoration: none; transition: filter 0.2s, transform 0.2s;
+}
+.path-btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
+.path-link { color: #e2e8f0; font-weight: 600; font-size: 0.88rem; text-decoration: none; border-bottom: 1px dashed rgba(226, 232, 240, 0.4); }
+.path-link:hover { color: var(--path, #38bdf8); border-bottom-color: currentColor; }
+.path-link .ico, .join-steps .ico, .nav-ext { width: 0.85em; height: 0.85em; vertical-align: -0.05em; }
+
+/* Prochaine course en haut de l'accueil */
+.next-race-top { --path: #f59e0b; margin: 0 0 2rem; padding: 1.6rem 1.5rem; }
+.next-race-top .countdown-header { margin-bottom: 0.4rem; }
+.page-home .next-race-date { margin: 0 0 1.2rem; color: #cbd5e1; font-size: 0.95rem; }
+.page-home .next-race-date::first-letter { text-transform: uppercase; }
+.next-race-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.8rem 1.4rem; margin-top: 1.4rem; }
+
+/* Étapes pour participer */
+.join-steps { counter-reset: step; list-style: none; padding: 0; margin: 1.2rem 0 1.5rem; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.8rem; }
+.page-home .join-steps li {
+  counter-increment: step; position: relative; margin: 0; padding: 0.9rem 1rem 0.9rem 3.2rem; border-radius: 0.75rem;
+  background: rgba(2, 6, 23, 0.45); border: 1px solid rgba(255, 255, 255, 0.07); color: #cbd5e1; font-size: 0.92rem; line-height: 1.45;
+  transform: none; box-shadow: none;
+}
+.page-home .join-steps li::before {
+  content: counter(step); position: absolute; left: 0.9rem; top: 0.85rem; width: 1.6rem; height: 1.6rem; border-radius: 50%;
+  display: grid; place-items: center; font-weight: 800; font-size: 0.85rem; color: #0b0f1a; background: #10b981; transform: none;
+}
+.page-home .join-steps li:hover { transform: none; border-color: rgba(16, 185, 129, 0.4); }
+.join-steps strong { color: #fff; }
+.join-steps a { color: #38bdf8; font-weight: 600; text-decoration: none; }
+
+@media (max-width: 900px) {
+  .path-grid { grid-template-columns: 1fr; gap: 0.9rem; }
+  .join-steps { grid-template-columns: 1fr; }
+}
+
 @media (max-width: 650px) {
   .countdown-timer { gap: 0.35rem; }
   .time-box { min-width: 0; flex: 1; padding: 0.6rem 0.4rem; }
@@ -1139,6 +1204,28 @@ body:has(.scrolling-banner) .site-footer { padding-bottom: 4.5rem; } /* reste vi
 .page-legal .text-link { color: #38bdf8; font-weight: 600; text-decoration: none; }
 .page-legal .text-link:hover { text-decoration: underline; }
 .page-legal .legal-note { padding: 0.8rem 1rem; border-left: 3px solid #f59e0b; background: rgba(245, 158, 11, 0.07); border-radius: 6px; }
+
+/* Listes vides de la Driver's Room */
+.presence-empty { color: #64748b; font-style: italic; }
+
+/* Lexique : icône ⓘ + bulle d'explication (nav.js) */
+button.term-info {
+  all: unset; box-sizing: border-box; display: inline-grid; place-items: center; vertical-align: -0.12em;
+  width: 1.15em; height: 1.15em; margin-left: 0.3em; border-radius: 50%; cursor: help;
+  color: #38bdf8; opacity: 0.75; transition: opacity 0.15s, background 0.15s;
+  font-size: max(14px, 0.9em);
+}
+button.term-info::before { display: none; }
+button.term-info:hover, button.term-info:focus-visible, button.term-info[aria-expanded="true"] { opacity: 1; background: rgba(56, 189, 248, 0.15); }
+button.term-info:focus-visible { outline: 2px solid #38bdf8; outline-offset: 1px; }
+button.term-info .ico { width: 100%; height: 100%; vertical-align: 0; }
+.term-tip {
+  position: fixed; z-index: 10050; padding: 0.75rem 0.9rem; border-radius: 0.6rem;
+  background: #0f172a; border: 1px solid rgba(56, 189, 248, 0.5); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+  color: #cbd5e1; font-size: 0.85rem; line-height: 1.5; text-align: left; text-transform: none; letter-spacing: normal; font-weight: 400;
+}
+.term-tip[hidden] { display: none; }
+.term-tip strong { display: block; color: #38bdf8; font-size: 0.9rem; margin-bottom: 0.25rem; }
 
 /* Icônes issues des émojis (conversion automatique dans nav.js) */
 .ico-emoji { margin-inline: 0.08em; }

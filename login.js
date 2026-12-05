@@ -240,7 +240,7 @@ if (registerForm) {
       if (auth.currentUser) await signOut(auth).catch(() => {});
       setError(normalizeAuthError(err));
       btn.disabled = false;
-      btn.textContent = "Valider l'inscription";
+      btn.textContent = "Créer mon compte";
     }
   });
 }
@@ -287,7 +287,7 @@ if (btnConfirmReset) {
       setTimeout(() => {
         modalReset.classList.add("hidden");
         btnConfirmReset.disabled = false;
-        btnConfirmReset.textContent = "Envoyer";
+        btnConfirmReset.textContent = "Envoyer le lien";
       }, 4000);
     } catch (err) {
       if(resetMessage) {
@@ -295,7 +295,7 @@ if (btnConfirmReset) {
         resetMessage.textContent = normalizeAuthError(err);
       }
       btnConfirmReset.disabled = false;
-      btnConfirmReset.textContent = "Envoyer";
+      btnConfirmReset.textContent = "Envoyer le lien";
     }
   });
 }
