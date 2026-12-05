@@ -78,6 +78,10 @@ async function loadAllUsers() {
     });
     usersList.sort((a, b) => (a.lastName || "").localeCompare(b.lastName || ""));
 
+    // Resynchronise le compteur public affiché sur l'accueil (stats/public)
+    setDoc(doc(db, "stats", "public"), { usersCount: usersList.length, updatedAt: new Date() }, { merge: true })
+      .catch(err => console.warn("Compteur public non mis à jour :", err));
+
     usersList.forEach((data) => {
       const uid = data.uid;
       

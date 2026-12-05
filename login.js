@@ -14,8 +14,13 @@ import {
   getDoc,
   setDoc,
   getDocs,
-  collection
+  collection,
+  writeBatch,
+  increment
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// Rôles qu'un membre peut se donner lui-même (Staff / Streamer = attribués par un admin)
+const SELF_ROLES = ["Pilote", "Ingénieur / Stratège", "Spectateur / Fan", "Autre"];
 
 // 🔧 Config Firebase
 const firebaseConfig = {
@@ -159,34 +164,48 @@ if (registerForm) {
       localStorage.setItem("isLoggedIn", "true");
 
       const allUsers = await getDocs(collection(db, "users"));
+      // Ancien profil pilote réclamable : même nom, pas encore d'email, pas admin
       const existing = allUsers.docs.find(docu => {
         const d = docu.data();
-        return d.firstName === firstName && d.lastName === lastName;
+        return d.firstName === firstName && d.lastName === lastName && !d.email && d.admin !== true;
       });
 
+      // Seuls ces rôles peuvent être choisis par l'utilisateur (vérifié aussi par les règles Firestore)
+      const safeRole = SELF_ROLES.includes(role) ? role : "Pilote";
+
       if (existing) {
-        await setDoc(doc(db, "authMap", firebaseUser.uid), { pilotUid: existing.id });
-        await setDoc(doc(db, "users", existing.id), { 
-          ...existing.data(), 
-          email, 
-          uid: existing.id,
-          role: role
-        });
+        // Rattachement atomique (authMap + email) : exigé par les règles Firestore
+        const batch = writeBatch(db);
+        batch.set(doc(db, "authMap", firebaseUser.uid), { pilotUid: existing.id });
+        batch.update(doc(db, "users", existing.id), { email, uid: existing.id, role: safeRole });
+        await batch.commit();
       } else {
-        await setDoc(doc(db, "users", firebaseUser.uid), {
+        const userRef = doc(db, "users", firebaseUser.uid);
+        const newUser = {
           uid: firebaseUser.uid,
           email,
           firstName,
           lastName,
           dob,
-          role: role,
+          role: safeRole,
           licenseId: "PILOT-" + Math.random().toString(36).substring(2, 6).toUpperCase(),
           eloRating: 1000,
           licensePoints: 8,
           raceCount: 0,
           createdAt: new Date(),
           admin: false
-        });
+        };
+        try {
+          // Création du profil + incrément du compteur public dans le même batch
+          const batch = writeBatch(db);
+          batch.set(userRef, newUser);
+          batch.update(doc(db, "stats", "public"), { usersCount: increment(1) });
+          await batch.commit();
+        } catch (batchErr) {
+          // Compteur absent ou refusé : on crée au moins le profil (un admin resynchronise le compteur)
+          console.warn("Compteur public non incrémenté :", batchErr);
+          await setDoc(userRef, newUser);
+        }
       }
 
       setSuccess("Compte créé avec succès !");

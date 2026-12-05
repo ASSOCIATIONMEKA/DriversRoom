@@ -1,7 +1,7 @@
 // profile.js — Gestion du profil et des statistiques cumulées S9 + S10
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, updateDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // 🔧 Config Firebase
 const firebaseConfig = {
@@ -19,6 +19,19 @@ const db = getFirestore(app);
 
 const $ = (id) => document.getElementById(id);
 let currentUser = null;
+let profileUid = null;   // id du doc users (uid Auth, ou ancien profil via authMap)
+let currentRole = "Pilote";
+
+// Rôles qu'un membre peut se donner lui-même (Staff / Streamer = attribués par un admin)
+const SELF_ROLES = ["Pilote", "Ingénieur / Stratège", "Spectateur / Fan", "Autre"];
+
+async function resolveProfileUid(user) {
+  const own = await getDoc(doc(db, "users", user.uid));
+  if (own.exists()) return user.uid;
+  const map = await getDoc(doc(db, "authMap", user.uid));
+  if (map.exists() && map.data().pilotUid) return map.data().pilotUid;
+  return user.uid;
+}
 
 function showMsg(text, type = "success") {
   const box = $("msgBox");
@@ -45,6 +58,7 @@ function computeAge(dateString) {
 onAuthStateChanged(auth, async (user) => {
   if (!user) { window.location.href = "login.html"; return; }
   currentUser = user;
+  profileUid = await resolveProfileUid(user);
   if ($("profEmail")) $("profEmail").value = user.email;
   await loadUserProfile();
   await calculatePilotStats();
@@ -52,7 +66,7 @@ onAuthStateChanged(auth, async (user) => {
 
 async function loadUserProfile() {
   try {
-    const snap = await getDoc(doc(db, "users", currentUser.uid));
+    const snap = await getDoc(doc(db, "users", profileUid));
     if (snap.exists()) {
       const data = snap.data();
       if ($("profFirstName")) $("profFirstName").value = data.firstName || "";
@@ -62,6 +76,7 @@ async function loadUserProfile() {
       // Chargement du Rôle
       if ($("profRole")) {
         const userRole = data.role || "Pilote"; // "Pilote" par défaut si vide
+        currentRole = userRole;
         
         // Si le joueur possède déjà un rôle restreint (Staff/Streamer), on débloque l'option 
         // pour qu'il puisse la conserver lors de la sauvegarde.
@@ -102,8 +117,8 @@ async function calculatePilotStats() {
     let racesCount = 0, winsCount = 0, podiumsCount = 0, polesCount = 0;
     let championships = new Set();
 
-    const s9Ref = collection(db, "users", currentUser.uid, "raceHistory");
-    const s10Ref = collection(db, "users", currentUser.uid, "raceHistory_s10");
+    const s9Ref = collection(db, "users", profileUid, "raceHistory");
+    const s10Ref = collection(db, "users", profileUid, "raceHistory_s10");
 
     const [snapS9, snapS10] = await Promise.all([getDocs(s9Ref), getDocs(s10Ref)]);
 
@@ -147,13 +162,21 @@ $("profileForm")?.addEventListener("submit", async (e) => {
   if(btn) btn.textContent = "Sauvegarde...";
   
   try {
-    await setDoc(doc(db, "users", currentUser.uid), {
+    // Uniquement les champs modifiables par le membre (admin, licence, ratings... restent protégés par les règles)
+    const update = {
       firstName: $("profFirstName").value.trim(),
       lastName: $("profLastName").value.trim(),
       steamId: $("profSteamId").value.trim(),
-      dob: $("profDob").value,
-      role: $("profRole").value // Sauvegarde du nouveau rôle
-    }, { merge: true });
+      dob: $("profDob").value
+    };
+    // Le rôle n'est envoyé que s'il change vers un rôle libre (Staff / Streamer = admin uniquement)
+    const newRole = $("profRole").value;
+    if (newRole !== currentRole) {
+      if (!SELF_ROLES.includes(newRole)) throw new Error("Rôle non autorisé");
+      update.role = newRole;
+    }
+    await updateDoc(doc(db, "users", profileUid), update);
+    if (update.role) currentRole = update.role;
     
     await calculatePilotStats();
     showMsg("Profil mis à jour !");

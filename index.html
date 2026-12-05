@@ -597,7 +597,7 @@
 <!-- Script Unifié : Stats, Compte à rebours dynamique & Inscriptions -->
   <script type="module">
     import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, getDocs, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, getDocs, getDoc, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDJ7uhvc31nyRB4bh9bVtkagaUksXG1fOo",
@@ -642,8 +642,10 @@
         document.getElementById("home-pilots-count").textContent = pilotCount;
         document.getElementById("home-teams-count").textContent = teams.size;
 
-        const usersSnap = await getDocs(collection(db, "users"));
-        document.getElementById("home-users-count").textContent = usersSnap.size;
+        // Compteur public (stats/public) : la collection "users" n'est plus lisible sans connexion
+        const statsSnap = await getDoc(doc(db, "stats", "public"));
+        const usersCount = statsSnap.exists() ? statsSnap.data().usersCount : null;
+        document.getElementById("home-users-count").textContent = Number.isFinite(usersCount) ? usersCount : "--";
         
       } catch (err) {
         console.error("Erreur de chargement des stats de l'accueil :", err);
