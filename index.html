@@ -2,353 +2,11 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Portail - MEKA SimRacing</title>
-  <link rel="stylesheet" href="style.css"> 
-  
-  <style>
-    /* 1. SECTION PRINCIPALE */
-    .hero-section {
-      text-align: center;
-      padding: 6rem 2rem;
-      position: relative;
-      z-index: 10;
-    }
-
-    .hero-section h1 { font-size: 4.5rem; color: white; margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 2px; }
-    .hero-section p { font-size: 1.5rem; color: #CBD5E1; margin-bottom: 2rem; }
-
-    .hero-btn {
-      display: inline-block;
-      background: #5865F2;
-      color: white;
-      padding: 1rem 2rem;
-      border-radius: 0.75rem;
-      text-decoration: none;
-      font-weight: bold;
-      font-size: 1.2rem;
-      box-shadow: 0 4px 15px rgba(88, 101, 242, 0.3);
-      transition: transform 0.2s, box-shadow 0.2s;
-    }
-    
-    .hero-btn:hover { 
-      transform: translateY(-2px); 
-      box-shadow: 0 6px 20px rgba(88, 101, 242, 0.5); 
-    }
-
-    /* 2. CONTENU DU PORTAIL */
-    .portal-content {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 2rem;
-      padding-bottom: 6rem;
-      position: relative;
-      z-index: 10;
-      display: flex;
-      flex-direction: column;
-      gap: 2rem;
-    }
-    
-    .course-box {
-      background: rgba(30, 37, 48, 0.8);
-      backdrop-filter: blur(15px);
-      padding: 2.5rem;
-      border-radius: 1rem;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: #F8FAFC;
-    }
-    
-    .course-box h2 { 
-      text-align: left; 
-      font-size: 2rem;
-      margin-bottom: 1.5rem;
-      color: #6366F1;
-    }
-    
-    .course-box p {
-      font-size: 1.1rem;
-      line-height: 1.6;
-      color: #CBD5E1;
-    }
-
-    /* --- STYLES DES CARTES DE STATISTIQUES --- */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 1.5rem;
-      margin: 2rem 0;
-    }
-
-    .stat-card {
-      background: rgba(15, 23, 42, 0.6);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 1rem;
-      padding: 1.5rem;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      min-height: 140px;
-      transition: transform 0.2s, border-color 0.2s;
-    }
-
-    .stat-card:hover {
-      transform: translateY(-5px);
-      border-color: #6366F1;
-      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.2);
-    }
-
-    .stat-number {
-      font-size: 2.5rem;
-      font-weight: 800;
-      color: #38bdf8;
-      margin-bottom: 0.5rem;
-      line-height: 1.2;
-    }
-
-    .stat-label {
-      font-size: 0.9rem;
-      color: #94a3b8;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-
-    /* --- NOUVEAU DESIGN COMPTE A REBOURS --- */
-    .countdown-banner {
-      background: linear-gradient(135deg, rgba(15, 23, 42, 0.8), rgba(30, 37, 48, 0.9));
-      border: 1px solid rgba(245, 158, 11, 0.3);
-      border-radius: 1rem;
-      padding: 2rem;
-      text-align: center;
-      margin-top: 1rem;
-      margin-bottom: 2rem;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3), inset 0 0 20px rgba(245, 158, 11, 0.05);
-    }
-
-    .countdown-header {
-      color: #f8fafc;
-      font-size: 1.2rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 2px;
-      margin-bottom: 1.5rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-    }
-
-    .pulse-dot {
-      width: 12px;
-      height: 12px;
-      background-color: #f59e0b;
-      border-radius: 50%;
-      box-shadow: 0 0 10px #f59e0b;
-      animation: pulse 1.5s infinite;
-    }
-
-    @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
-      70% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
-    }
-
-    .countdown-timer {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 1.5rem;
-    }
-
-    .time-box {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      background: rgba(2, 6, 23, 0.6);
-      padding: 1rem 1.5rem;
-      border-radius: 0.75rem;
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      min-width: 100px;
-    }
-
-    .time-val {
-      font-size: 3rem;
-      font-weight: 800;
-      color: #fde68a;
-      font-variant-numeric: tabular-nums;
-      line-height: 1;
-      text-shadow: 0 0 15px rgba(245, 158, 11, 0.4);
-    }
-
-    .time-label {
-      font-size: 0.8rem;
-      color: #94a3b8;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      margin-top: 0.5rem;
-    }
-
-    .time-sep {
-      font-size: 2.5rem;
-      font-weight: bold;
-      color: rgba(255, 255, 255, 0.2);
-      margin-top: -1.5rem;
-    }
-
-    @media (max-width: 650px) {
-      .countdown-timer { gap: 0.5rem; }
-      .time-box { min-width: 70px; padding: 0.75rem 1rem; }
-      .time-val { font-size: 2rem; }
-      .time-sep { font-size: 1.5rem; }
-    }
-
-    .portal-info {
-      font-size: 0.95rem;
-      color: #cbd5e1;
-      font-style: italic;
-      margin-top: 1rem;
-      display: block;
-    }
-
-    /* --- STYLES SECTION RÉSEAUX SOCIAUX --- */
-    .social-header {
-      text-align: center;
-      margin-bottom: 2rem;
-    }
-    .social-header h2 {
-      color: #fff;
-      font-size: 2.2rem;
-      margin-bottom: 0.5rem;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      text-align: center;
-    }
-    .social-header p {
-      color: #94a3b8;
-      font-size: 1.1rem;
-      text-align: center;
-    }
-
-    .social-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 1.2rem;
-      margin-bottom: 2.5rem;
-    }
-
-    /* Ajustement spécial iPad pour ne pas déborder */
-    @media (max-width: 1150px) {
-      .hero-section h1 { font-size: 3.2rem; }
-    }
-
-    .social-card {
-      display: flex;
-      align-items: center;
-      padding: 1.2rem 1rem;
-      background: rgba(15, 23, 42, 0.6);
-      border-radius: 1rem;
-      border: 1px solid rgba(255,255,255,0.1);
-      text-decoration: none;
-      transition: all 0.3s ease;
-      position: relative;
-      overflow: hidden;
-      z-index: 1;
-    }
-    
-    .social-card::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0; right: 0; bottom: 0;
-      opacity: 0;
-      z-index: -1;
-      transition: opacity 0.3s ease;
-    }
-
-    .social-card:hover {
-      transform: translateY(-5px);
-    }
-    .social-card:hover::before { opacity: 1; }
-
-    /* Couleurs spécifiques par réseau au survol */
-    .sc-discord:hover { border-color: #5865F2; box-shadow: 0 8px 20px rgba(88, 101, 242, 0.3); }
-    .sc-discord::before { background: radial-gradient(circle at right bottom, rgba(88, 101, 242, 0.2), transparent 70%); }
-    
-    .sc-twitch:hover { border-color: #9146FF; box-shadow: 0 8px 20px rgba(145, 70, 255, 0.3); }
-    .sc-twitch::before { background: radial-gradient(circle at right bottom, rgba(145, 70, 255, 0.2), transparent 70%); }
-
-    .sc-youtube:hover { border-color: #FF0000; box-shadow: 0 8px 20px rgba(255, 0, 0, 0.3); }
-    .sc-youtube::before { background: radial-gradient(circle at right bottom, rgba(255, 0, 0, 0.2), transparent 70%); }
-
-    .sc-insta:hover { border-color: #E1306C; box-shadow: 0 8px 20px rgba(225, 48, 108, 0.3); }
-    .sc-insta::before { background: radial-gradient(circle at right bottom, rgba(225, 48, 108, 0.2), transparent 70%); }
-
-    .sc-tiktok:hover { border-color: #00F2FE; box-shadow: 0 8px 20px rgba(0, 242, 254, 0.3); }
-    .sc-tiktok::before { background: radial-gradient(circle at right bottom, rgba(0, 242, 254, 0.15), rgba(254, 44, 85, 0.15)); }
-
-    .sc-icon {
-      width: 40px;
-      height: 40px;
-      margin-right: 0.8rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .sc-icon img {
-      max-width: 100%;
-      max-height: 100%;
-      object-fit: contain;
-    }
-    .sc-text h3 {
-      margin: 0 0 0.2rem 0;
-      color: #f8fafc;
-      font-size: 1rem;
-    }
-    .sc-text p {
-      margin: 0;
-      color: #94a3b8;
-      font-size: 0.75rem;
-      line-height: 1.3;
-    }
-
-    /* Zone des posts embarqués (Embeds) */
-    .embed-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 1.5rem;
-    }
-    .embed-card {
-      background: rgba(15, 23, 42, 0.4);
-      border: 1px solid rgba(255,255,255,0.05);
-      border-radius: 1rem;
-      padding: 1.5rem;
-      display: flex;
-      flex-direction: column;
-    }
-    .embed-card h4 {
-      color: #e2e8f0;
-      margin-top: 0;
-      margin-bottom: 1rem;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      font-size: 1.1rem;
-      border: none;
-    }
-    .embed-wrapper {
-      flex-grow: 1;
-      border-radius: 0.75rem;
-      overflow: hidden;
-      position: relative;
-      min-height: 400px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-  </style>
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="portal-page page-home">
 
   <!-- Injection dynamique de la navbar -->
   <div id="global-navbar"></div>
@@ -361,55 +19,75 @@
   </header>
 
   <main class="portal-content">
-    
+
+    <!-- RÉSULTATS ESTACUP S10 : rempli par le script en bas de page (reste caché tant qu'aucune course n'est publiée) -->
+    <section class="course-box results-box" id="s10-results" hidden>
+      <h2><svg class="ico"><use href="#i-flag"></use></svg> ESTACUP S10 : les derniers résultats</h2>
+      <div class="results-grid">
+        <div class="results-panel">
+          <h3 class="panel-title"><svg class="ico"><use href="#i-trophy"></use></svg> Podium · <span id="podium-race">…</span></h3>
+          <p class="panel-sub" id="podium-date"></p>
+          <div class="podium" id="podium"></div>
+        </div>
+        <div class="results-panel">
+          <h3 class="panel-title"><svg class="ico"><use href="#i-chart"></use></svg> Top 5 du championnat</h3>
+          <p class="panel-sub" id="top5-sub"></p>
+          <div class="top5" id="top5"></div>
+        </div>
+      </div>
+      <div class="text-center">
+        <a href="estacup-s10.html" class="results-link">Voir le classement complet <svg class="ico"><use href="#i-arrow-right"></use></svg></a>
+      </div>
+    </section>
+
     <div class="course-box" id="presentation">
       <h2>Qui sommes-nous ?</h2>
       <p>Bienvenue sur le portail officiel de <strong>MEKA SimRacing</strong>. Née de la passion du sport automobile et de la mécanique du karting, notre association a pour but de rassembler les pilotes virtuels autour d'événements compétitifs et conviviaux.</p>
     </div>
 
-    <!-- 🚀 NOUVEAU PARTENARIAT : UNDERCUT ACADEMY -->
-    <div class="course-box" id="undercut-academy" style="border-color: #38bdf8; background: linear-gradient(135deg, rgba(56, 189, 248, 0.05), rgba(15, 23, 42, 0.8)); box-shadow: 0 0 20px rgba(56, 189, 248, 0.15);">
+    <!-- NOUVEAU PARTENARIAT : UNDERCUT ACADEMY -->
+    <div class="course-box box-ice" id="undercut-academy">
       <!-- Header avec les logos -->
-      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; border-bottom: 2px solid rgba(56, 189, 248, 0.2); padding-bottom: 1rem; margin-bottom: 1.5rem; gap: 15px;">
-        <h2 style="color: #38bdf8; margin: 0; border: none; padding: 0;">🚀 Le talent au volant, l'ingénierie dans l'ADN</h2>
-        <div style="display: flex; gap: 15px; align-items: center; background: rgba(255,255,255,0.05); padding: 10px 15px; border-radius: 8px;">
-          <img src="logos/mekasr-logo.png" alt="MEKA" style="height: 30px;">
-          <span style="color: #cbd5e1; font-weight: bold;">X</span>
-          <strong style="color: #fff; font-size: 1.2rem; letter-spacing: 1px;">ITD</strong>
-          <span style="color: #cbd5e1; font-weight: bold;">X</span>
-          <img src="logos/undercut-logo.png" alt="Undercut" style="height: 30px;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
-          <span style="display:none; color: #fff; font-weight: bold; font-size: 1.1rem;">UNDERCUT</span>
+      <div class="duo-header">
+        <h2><svg class="ico"><use href="#i-rocket"></use></svg> Le talent au volant, l'ingénierie dans l'ADN</h2>
+        <div class="duo-logos">
+          <img src="logos/mekasr-logo.png" alt="MEKA">
+          <span class="duo-x">X</span>
+          <strong>ITD</strong>
+          <span class="duo-x">X</span>
+          <img src="logos/undercut-logo.png" alt="Undercut" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+          <span class="logo-fallback">UNDERCUT</span>
         </div>
       </div>
 
-      <p style="font-size: 1.15rem; color: #f8fafc; font-weight: 600; margin-bottom: 2rem;">
+      <p class="lead-text">
         Après le lancement de notre pôle Ingénierie, l'ITD, MEKA et l’Undercut Racing Team franchissent une nouvelle étape ensemble avec la création de la <strong>MEKA / Undercut Academy</strong> et d'un <strong>Pôle Ingénierie Simracing</strong> officiel dédié !
       </p>
 
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+      <div class="feature-grid">
         <!-- Box Academy Pilotes -->
-        <div style="background: rgba(236, 72, 153, 0.1); border: 1px solid rgba(236, 72, 153, 0.3); padding: 1.5rem; border-radius: 8px;">
-          <h3 style="color: #ec4899; margin-top: 0; font-size: 1.25rem; display: flex; align-items: center; gap: 8px;">🏎️ L'Académie Pilotes</h3>
-          <p style="font-size: 0.95rem; margin-bottom: 1.5rem; color: #cbd5e1; line-height: 1.6;">
+        <div class="feature-card is-pink">
+          <h3><svg class="ico"><use href="#i-steering"></use></svg> L'Académie Pilotes</h3>
+          <p>
             L'objectif : ouvrir les portes de la structure à des pilotes à fort potentiel qui n'ont pas encore le niveau requis pour le line-up principal. Du côté de MEKA et de l'ITD, nous prenons en charge l'accueil et l'accompagnement de ces talents, tandis que l’Undercut leur ouvre tout son environnement : soutien des pilotes pros, travail avec les ingénieurs, outils internes et vie d'équipe au quotidien.
           </p>
         </div>
 
         <!-- Box Ingénierie -->
-        <div style="background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.3); padding: 1.5rem; border-radius: 8px;">
-          <h3 style="color: #38bdf8; margin-top: 0; font-size: 1.25rem; display: flex; align-items: center; gap: 8px;">💻 Le Pôle Ingénierie</h3>
-          <p style="font-size: 0.95rem; margin-bottom: 0; color: #cbd5e1; line-height: 1.6;">
+        <div class="feature-card is-ice">
+          <h3><svg class="ico"><use href="#i-cpu"></use></svg> Le Pôle Ingénierie</h3>
+          <p>
             Chaque équipage d'endurance de l'Undercut disposera désormais de son propre ingénieur de course titulaire, issu de nos associations de l'ESTACA Laval. Nos étudiants prennent en charge l'analyse de données, les setups, la gestion de course et la stratégie via <strong>Pitwall ©</strong>, la suite d'outils IA propriétaire de l'équipe. C'est l’occasion de mettre leurs connaissances à l’épreuve en conditions réelles, une expérience précieuse pour leur avenir professionnel !
           </p>
         </div>
       </div>
 
       <!-- Bloc Recrutement Data -->
-      <div style="background: rgba(2, 6, 23, 0.6); padding: 1.5rem; border-radius: 8px; border: 1px dashed rgba(16, 185, 129, 0.5); display: flex; align-items: center; gap: 20px; flex-wrap: wrap;">
-        <div style="font-size: 3rem; line-height: 1;">📊</div>
-        <div style="flex: 1; min-width: 250px;">
-          <h4 style="color: #10b981; margin: 0 0 8px 0; font-size: 1.15rem;">Rejoignez le Pôle Ingénierie ! (Étudiants ESTACA)</h4>
-          <p style="margin: 0; font-size: 0.95rem; color: #cbd5e1; line-height: 1.5;">
+      <div class="recruit-box">
+        <div class="recruit-icon"><svg class="ico"><use href="#i-chart"></use></svg></div>
+        <div class="recruit-text">
+          <h4>Rejoignez le Pôle Ingénierie ! (Étudiants ESTACA)</h4>
+          <p>
             La formation bat déjà son plein pour notre première grande échéance : Daytona 2027. Nos <strong>initiations DATA</strong> débuteront à la mi-octobre et serviront également de phase de recrutement. Pour postuler, c'est très simple : <strong>il suffit d'assister à la première initiation "débutant"</strong>. L'accompagnement se professionnalisera ensuite pas à pas.
           </p>
         </div>
@@ -428,15 +106,15 @@
           <div class="stat-label">Pilotes Inscrits S10</div>
         </div>
         <div class="stat-card">
-          <div class="stat-number" id="home-teams-count" style="color: #f472b6;">--</div>
+          <div class="stat-number is-pink" id="home-teams-count">--</div>
           <div class="stat-label">Équipes Engagées</div>
         </div>
         <div class="stat-card">
-          <div class="stat-number" id="home-users-count" style="color: #10b981;">--</div>
+          <div class="stat-number is-green" id="home-users-count">--</div>
           <div class="stat-label">Comptes Créés</div>
         </div>
         <div class="stat-card">
-          <div class="stat-number" style="color: #a855f7;">9</div>
+          <div class="stat-number is-purple">9</div>
           <div class="stat-label">Saisons Disputées</div>
         </div>
       </div>
@@ -470,47 +148,45 @@
       </div>
 
       <!-- BLOC DYNAMIQUE PRÉSENCE COURSE (Géré par JS) -->
-      <div id="next-race-registration-block" class="course-box" style="display: none; border-color: #10b981; background: linear-gradient(135deg, rgba(16, 185, 129, 0.05), rgba(15, 23, 42, 0.8)); box-shadow: 0 0 20px rgba(16, 185, 129, 0.15); margin-bottom: 2rem;">
-        <h2 style="color: #10b981; border-bottom: 2px solid rgba(16, 185, 129, 0.2); display: flex; align-items: center; gap: 10px;">
-          <span style="font-size: 1.5rem;">🟢</span> Inscriptions Ouvertes : <span id="nr-title">...</span>
-        </h2>
+      <div id="next-race-registration-block" class="course-box box-green race-signup" style="display: none;">
+        <h2><span class="pulse-dot is-green"></span> Inscriptions Ouvertes : <span id="nr-title">...</span></h2>
+
+        <p class="lead-text">La billetterie pour la prochaine bataille est ouverte ! Ne tardez pas à confirmer votre participation pour sécuriser votre monoplace sur la grille de départ.</p>
         
-        <p style="font-size: 1.1rem; color: #f8fafc; font-weight: 600;">La billetterie pour la prochaine bataille est ouverte ! Ne tardez pas à confirmer votre participation pour sécuriser votre monoplace sur la grille de départ.</p>
-        
-        <div style="background: rgba(2, 6, 23, 0.5); padding: 1.5rem; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.1); margin: 1.5rem 0;">
-          <ul style="list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; color: #cbd5e1;">
-            <li>📍 <strong>Circuit :</strong> <span id="nr-track" style="color: #fff;">...</span></li>
-            <li>🏎️️ <strong>Véhicule :</strong> <span style="color: #fff;">FIA F3 (Gén. 2026)</span></li>
-            <li>📅 <strong>Date :</strong> <span id="nr-date" style="color: #fff;">...</span></li>
-            <li>⏱️ <strong>Briefing :</strong> <span id="nr-time" style="color: #fff;">...</span></li>
-            <li style="grid-column: 1 / -1; margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid rgba(255,255,255,0.05);">
-              👥 <strong>Pilotes confirmés :</strong> <span id="nr-count" style="color: #34d399; font-weight: bold; font-size: 1.2rem;">0</span> <span style="color: #94a3b8;">/ 34 places (Split Unique)</span>
+        <div class="race-info">
+          <ul>
+            <li><svg class="ico"><use href="#i-map-pin"></use></svg> <strong>Circuit :</strong> <span id="nr-track">...</span></li>
+            <li><svg class="ico"><use href="#i-car"></use></svg> <strong>Véhicule :</strong> <span>FIA F3 (Gén. 2026)</span></li>
+            <li><svg class="ico"><use href="#i-calendar"></use></svg> <strong>Date :</strong> <span id="nr-date">...</span></li>
+            <li><svg class="ico"><use href="#i-clock"></use></svg> <strong>Briefing :</strong> <span id="nr-time">...</span></li>
+            <li class="race-info-full">
+              <svg class="ico"><use href="#i-users"></use></svg> <strong>Pilotes confirmés :</strong> <span id="nr-count" class="race-count">0</span> <span class="race-capacity">/ 34 places (Split Unique)</span>
             </li>
           </ul>
         </div>
 
-        <p style="color: #94a3b8; font-size: 0.95rem; margin-bottom: 1.5rem;">
+        <p class="help-text">
           <strong>Où s'inscrire ?</strong> Connectez-vous, ouvrez votre <strong>Driver's Room</strong>, puis rendez-vous dans l'onglet <strong>Le Championnat > Administratif > Présences Courses</strong>.
         </p>
 
-        <div style="text-align: center;">
-          <a href="estacup-s10.html" class="hero-btn" style="background: linear-gradient(135deg, #10b981, #059669); padding: 0.8rem 2rem;">Confirmer ma présence</a>
+        <div class="text-center">
+          <a href="estacup-s10.html" class="hero-btn btn-green">Confirmer ma présence</a>
         </div>
       </div>
 
-      <hr style="border: 1px solid rgba(255,255,255,0.05); margin: 2rem 0;">
+      <hr class="soft-sep">
 
       <!-- ACCÈS DIRECT AU PORTAIL PRÉCISÉ -->
-      <div style="text-align: center;">
-        <a href="login.html" class="hero-btn" style="padding: 1rem 2rem; font-size: 1.1rem; background: linear-gradient(135deg, #6366F1, #8B5CF6);">Accéder au portail Pilote</a>
-        <span class="portal-info">🔒 <em>Connexion requise : Classements, inscriptions aux courses, gestion d'équipe et réclamations...</em></span>
+      <div class="text-center">
+        <a href="login.html" class="hero-btn btn-violet">Accéder au portail Pilote</a>
+        <span class="portal-info"><svg class="ico"><use href="#i-lock"></use></svg> <em>Connexion requise : Classements, inscriptions aux courses, gestion d'équipe et réclamations...</em></span>
       </div>
     </div>
 
     <!-- NOUVELLE SECTION RÉSEAUX SOCIAUX -->
     <div class="course-box" id="social-networks">
       <div class="social-header">
-        <h2 style="border:none;">Rejoignez la Communauté</h2>
+        <h2>Rejoignez la Communauté</h2>
         <p>Vivez la course de l'intérieur, suivez nos lives et ne manquez aucune actualité sur nos réseaux.</p>
       </div>
 
@@ -543,8 +219,8 @@
         
         <!-- INSTAGRAM (ELFSIGHT) -->
         <div class="embed-card">
-          <h4><span style="color:#E1306C;">📸</span> Dernier Post Instagram</h4>
-          <div class="embed-wrapper" style="background: transparent; border: none; min-height: auto; display: block;">
+          <h4><svg class="ico"><use href="#i-camera"></use></svg> Dernier Post Instagram</h4>
+          <div class="embed-wrapper is-feed">
             <!-- Elfsight Instagram Feed | Untitled Instagram Feed -->
             <script src="https://elfsightcdn.com/platform.js" async></script>
             <div class="elfsight-app-815b778b-34ed-4774-825e-771f52511c08" data-elfsight-app-lazy></div>
@@ -553,8 +229,8 @@
 
         <!-- TIKTOK DYNAMIQUE -->
         <div class="embed-card">
-          <h4><span style="color:#00F2FE;">🎵</span> Notre profil TikTok</h4>
-          <div class="embed-wrapper" style="background: transparent; border: none;">
+          <h4><svg class="ico"><use href="#i-music"></use></svg> Notre profil TikTok</h4>
+          <div class="embed-wrapper">
             <blockquote class="tiktok-embed" cite="https://www.tiktok.com/@asso_meka" data-unique-id="asso_meka" data-embed-type="creator" style="max-width: 100%; min-width: 288px; margin: 0 auto;"> 
               <section><a target="_blank" href="https://www.tiktok.com/@asso_meka">@asso_meka</a></section> 
             </blockquote> 
@@ -582,22 +258,10 @@
     </div>
   </div>
 
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      const track = document.getElementById("bannerTrack");
-      const blockToClone = track.querySelector(".banner-items");
-      
-      for (let i = 0; i < 3; i++) {
-        const clone = blockToClone.cloneNode(true);
-        track.appendChild(clone);
-      }
-    });
-  </script>
-
 <!-- Script Unifié : Stats, Compte à rebours dynamique & Inscriptions -->
   <script type="module">
     import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, getDocs, getDoc, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, getDocs, getDoc, doc, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDJ7uhvc31nyRB4bh9bVtkagaUksXG1fOo",
@@ -646,9 +310,146 @@
         const statsSnap = await getDoc(doc(db, "stats", "public"));
         const usersCount = statsSnap.exists() ? statsSnap.data().usersCount : null;
         document.getElementById("home-users-count").textContent = Number.isFinite(usersCount) ? usersCount : "--";
-        
+
+        return signupsSnap;
       } catch (err) {
         console.error("Erreur de chargement des stats de l'accueil :", err);
+        return null;
+      }
+    }
+
+    // =====================================================================
+    //  PODIUM DE LA DERNIÈRE COURSE + TOP 5 DU CHAMPIONNAT S10
+    //  (mêmes règles de points que le classement de la Driver's Room, sans joker)
+    // =====================================================================
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const toDate = (v) => v?.toDate ? v.toDate() : (v?.seconds ? new Date(v.seconds * 1000) : (v ? new Date(v) : null));
+    const S10_START = new Date("2026-08-01").getTime();
+    const PTS_SPRINT = [20, 17, 15, 13, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 1, 1, 1, 1, 1];
+    const PTS_MAIN = [35, 30, 27, 24, 22, 20, 18, 16, 14, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2];
+    const cleanTeam = (t) => {
+      const v = (t || "").trim();
+      return v && !["indépendant", "sans équipe"].includes(v.toLowerCase()) ? v : "Indépendant";
+    };
+
+    function isSprintRace(r) {
+      const n = (r.name || "").toLowerCase();
+      if (n.includes("principale") || n.includes("main")) return false;
+      return r.isSprint === true || n.includes("sprint");
+    }
+
+    // Un seul résultat par pilote, sans la Safety Car
+    function cleanParticipants(r) {
+      const unique = new Map();
+      (Array.isArray(r.participants) ? r.participants : []).forEach(p => {
+        if (!p.uid) return;
+        if ((p.car || "").toLowerCase().includes("mercedes amg gt black series sc")) return;
+        if (!unique.has(p.uid) || p.position < unique.get(p.uid).position) unique.set(p.uid, p);
+      });
+      return [...unique.values()].sort((a, b) => (a.position || 99) - (b.position || 99));
+    }
+
+    function racePoints(p, isSprint, bestLap) {
+      const isBestLap = p.bestLapMs === bestLap && bestLap !== Infinity;
+      const base = isSprint ? (p.position <= 20 ? PTS_SPRINT[p.position - 1] : 0)
+                            : (p.position <= 20 ? PTS_MAIN[p.position - 1] : 1);
+      const expected = base + (isBestLap ? 1 : 0);
+      const standard = p.points === expected || p.points === expected + 2;
+      if (standard || p.points === undefined || p.points === null) return base + (isBestLap ? 1 : 0) + (p.hasPole === true ? 2 : 0);
+      return Number(p.points) || 0;
+    }
+
+    async function loadS10Results(signupsSnap) {
+      const box = document.getElementById("s10-results");
+      if (!box) return;
+      try {
+        // Pilotes validés (nom, équipe, numéro)
+        const pilots = new Map();
+        if (signupsSnap) {
+          signupsSnap.forEach(d => {
+            const s = d.data();
+            if (!s.isValidated) return;
+            const uid = s.uid || d.id;
+            pilots.set(uid, { name: `${s.firstName || ""} ${s.lastName || ""}`.trim(), lastName: s.lastName || "", team: cleanTeam(s.teamName), number: s.raceNumber || "", points: 0 });
+          });
+        }
+
+        // Courses S10 publiées
+        const coursesSnap = await getDocs(query(collection(db, "courses"), where("estacup", "==", true)));
+        const races = [];
+        coursesSnap.forEach(d => {
+          const c = d.data();
+          if (c.isPublished === false) return;
+          const date = toDate(c.date);
+          if (!date || date.getTime() < S10_START) return;
+          races.push({ id: d.id, ...c, dateObj: date });
+        });
+        if (races.length === 0) return; // rien à afficher : le bloc reste caché
+
+        // ---- Classement (le prologue ne compte pas) ----
+        races.forEach(r => {
+          if ((r.name || "").toLowerCase().includes("prologue")) return;
+          const parts = cleanParticipants(r);
+          const sprint = isSprintRace(r);
+          const bestLap = parts.reduce((m, p) => (p.bestLapMs > 0 && p.bestLapMs < m ? p.bestLapMs : m), Infinity);
+          parts.forEach(p => { if (pilots.has(p.uid)) pilots.get(p.uid).points += racePoints(p, sprint, bestLap); });
+        });
+        const standings = [...pilots.values()]
+          .sort((a, b) => b.points - a.points || a.lastName.localeCompare(b.lastName))
+          .slice(0, 5);
+
+        // ---- Dernière course (la course principale passe avant le sprint du même jour) ----
+        races.sort((a, b) => b.dateObj - a.dateObj || (isSprintRace(a) ? 1 : 0) - (isSprintRace(b) ? 1 : 0));
+        const last = races[0];
+        const podium = cleanParticipants(last).slice(0, 3).map(p => {
+          const s = pilots.get(p.uid);
+          return { pos: p.position, name: s?.name || p.name || "Pilote", team: s?.team || cleanTeam(p.team), number: s?.number || "" };
+        });
+
+        // ---- Affichage du podium (ordre visuel : 2e, 1er, 3e) ----
+        // "ESTACUP • Round 3 • Valence • Course Principale" -> "Manche 3 • Course Principale"
+        let raceTitle = (last.name || "Dernière course")
+          .replace(/^\s*ESTACUP\s*(S10)?\s*[•·\-–|:]\s*/i, "")
+          .replace(/\bround\b/i, "Manche");
+        if (last.track) raceTitle = raceTitle.replace(new RegExp(`\\s*[•·\\-–|]\\s*${last.track.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i"), "");
+        const trackTxt = last.track ? ` · ${esc(last.track)}` : "";
+        document.getElementById("podium-race").textContent = raceTitle;
+        document.getElementById("podium-date").innerHTML =
+          `${esc(last.dateObj.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }))}${trackTxt}`;
+        document.getElementById("podium").innerHTML = podium.map((p, i) => `
+          <div class="podium-step p${i + 1}">
+            <div class="podium-driver">
+              ${p.number ? `<span class="podium-num">#${esc(p.number)}</span>` : ""}
+              <strong>${esc(p.name)}</strong>
+              <span class="podium-team">${esc(p.team)}</span>
+            </div>
+            <div class="podium-block"><span>${i + 1}</span></div>
+          </div>`).join("");
+
+        // ---- Affichage du top 5 ----
+        const leaderPts = Math.max(1, standings[0]?.points || 0);
+        document.getElementById("top5-sub").textContent =
+          `Après ${new Set(races
+            .filter(r => !(r.name || "").toLowerCase().includes("prologue"))
+            .map(r => (`${r.round || ""} ${r.name || ""}`.match(/(manche|round)\s*(\d+)/i) || [])[2] || r.name)).size} manche(s) courue(s)`;
+        document.getElementById("top5").innerHTML = standings.length ? standings.map((p, i) => `
+          <div class="top5-row${i === 0 ? " is-leader" : ""}">
+            <span class="top5-pos">${i + 1}</span>
+            <div class="top5-info">
+              <div class="top5-name"><strong>${esc(p.name)}</strong>${p.number ? `<span class="top5-num">#${esc(p.number)}</span>` : ""}</div>
+              <span class="top5-team">${esc(p.team)}</span>
+              <div class="top5-bar"><i data-w="${Math.round(p.points / leaderPts * 100)}"></i></div>
+            </div>
+            <span class="top5-pts">${p.points}<small>pts</small></span>
+          </div>`).join("") : `<p class="panel-sub">Le classement apparaîtra après la première manche.</p>`;
+
+        box.hidden = false;
+        // Animation des barres (après affichage)
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          box.querySelectorAll(".top5-bar i").forEach(b => { b.style.width = `${b.dataset.w}%`; });
+        }));
+      } catch (err) {
+        console.error("Erreur podium / top 5 :", err);
       }
     }
 
@@ -700,9 +501,10 @@
       }
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
-      loadHomeStats();
+    document.addEventListener("DOMContentLoaded", async () => {
       initNextRaceLogic();
+      const signupsSnap = await loadHomeStats();
+      loadS10Results(signupsSnap);
     });
   </script>
 </body>
