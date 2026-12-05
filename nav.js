@@ -188,7 +188,137 @@ const ICONS = {
   message: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
   scale: '<path d="M12 3v18M5 21h14M3 7h18"/><path d="M6 7l-3 7a3 3 0 0 0 6 0L6 7zM18 7l-3 7a3 3 0 0 0 6 0l-3-7z"/>',
   "arrow-right": '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  "check-circle": '<circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  "x-circle": '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  alert: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+  save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/>',
+  key: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',
+  trash: '<path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
+  hourglass: '<path d="M5 22h14M5 2h14M17 22v-4.17a2 2 0 0 0-.59-1.41L12 12l-4.41 4.42A2 2 0 0 0 7 17.83V22M7 2v4.17a2 2 0 0 0 .59 1.41L12 12l4.41-4.42A2 2 0 0 0 17 6.17V2"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+  wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+  eye: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>',
+  "eye-off": '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24M1 1l22 22"/>',
+  pencil: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
+  refresh: '<path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/>',
+  help: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  trending: '<path d="m23 6-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/>',
+  palette: '<circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.56-2.5 5.56-5.55C21.97 6.01 17.46 2 12 2z"/>',
+  mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/>',
+  monitor: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  folder: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+  clipboard: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
+  tv: '<rect x="2" y="7" width="20" height="15" rx="2"/><path d="m17 2-5 5-5-5"/>',
+  radio: '<circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49M7.76 16.24a6 6 0 0 1 0-8.49M19.07 4.93a10 10 0 0 1 0 14.14M4.93 19.07a10 10 0 0 1 0-14.14"/>',
+  video: '<path d="m22 8-6 4 6 4V8z"/><rect x="2" y="6" width="14" height="12" rx="2"/>',
+  globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+  send: '<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',
+  scissors: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/>',
+  "chevron-down": '<path d="m6 9 6 6 6-6"/>',
+  ban: '<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+  bell: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/>',
+  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  stop: '<path d="M7.86 2h8.28L22 7.86v8.28L16.14 22H7.86L2 16.14V7.86z"/><path d="M15 9l-6 6M9 9l6 6"/>',
+  megaphone: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+  map: '<path d="M1 6v16l7-4 8 4 7-4V2l-7 4-8-4-7 4z"/><path d="M8 2v16M16 6v16"/>',
+  vote: '<path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+  crown: '<path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zM5 20h14"/>',
+  pointer: '<path d="m3 3 7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/>',
+  image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',
+  bulb: '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>',
+  play: '<path d="m6 3 14 9-14 9V3z"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  star: '<path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>',
+  medal: '<circle cx="12" cy="15" r="6"/><path d="M8.2 9.8 5 2h4l3 6M15.8 9.8 19 2h-4l-3 6"/>',
 };
+
+// ====== ÉMOJIS -> ICÔNES (automatique, sur toutes les pages) ======
+// Chaque émoji de la liste est remplacé à l'affichage par une icône (même dans le contenu
+// généré par les scripts : classements, messages, fenêtres...). Les listes déroulantes,
+// infobulles, champs de saisie et messages Discord gardent l'émoji (une icône n'y passe pas).
+// Les émojis absents de la liste (🍾 🐺 🎉 🔥, drapeaux...) restent tels quels.
+// Pour garder un émoji à un endroit précis : ajouter data-keep-emoji sur l'élément.
+const EMOJI_ICONS = {
+  "✅": "check-circle green", "✔": "check green", "❌": "x-circle red", "✖": "x", "✕": "x",
+  "⚠": "alert amber", "🚧": "alert amber", "🛑": "stop red", "🚫": "ban red", "❓": "help",
+  "💾": "save", "✏": "pencil", "📝": "pencil", "🗑": "trash", "➕": "plus", "🔄": "refresh",
+  "🔒": "lock", "🔐": "lock", "🔑": "key", "🛡": "shield", "⚙": "settings", "🛠": "wrench", "🔧": "wrench",
+  "👤": "user", "👥": "users", "👑": "crown amber", "👁": "eye", "🙈": "eye-off",
+  "🏁": "flag", "🚩": "flag red", "🏎": "car", "🚗": "car", "🏆": "trophy amber",
+  "🥇": "medal gold", "🥈": "medal silver", "🥉": "medal bronze", "⭐": "star amber", "🌟": "star amber",
+  "📍": "map-pin", "🗺": "map", "🌍": "globe", "📅": "calendar", "🕒": "clock", "⏳": "hourglass",
+  "📊": "chart", "📈": "trending", "⚖": "scale", "🗳": "vote", "📋": "clipboard", "📁": "folder",
+  "🔗": "link", "🎨": "palette", "🖼": "image", "🎙": "mic", "💻": "monitor", "🖱": "pointer",
+  "📺": "tv", "📡": "radio", "🎥": "video", "🎬": "video", "📢": "megaphone", "🔔": "bell",
+  "📨": "send", "🗨": "message", "📥": "download", "🔍": "search", "💡": "bulb amber",
+  "✂": "scissors", "🔽": "chevron-down", "▶": "play", "🚀": "rocket", "👉": "arrow-right",
+  "🟢": "dot green", "🔴": "dot red", "⚪": "dot muted", "🟨": "dot amber", "🟦": "dot blue",
+};
+const EMOJI_PATTERN = `(?:${Object.keys(EMOJI_ICONS).join("|")})\\uFE0F*`;
+const EMOJI_TEST = new RegExp(EMOJI_PATTERN, "u");
+const EMOJI_SKIP = 'script,style,textarea,option,optgroup,select,title,noscript,svg,[contenteditable="true"],[data-keep-emoji]';
+
+function makeEmojiIcon(emoji) {
+  const [name, color] = EMOJI_ICONS[emoji.replace(/️/g, "")].split(" ");
+  if (name === "dot") {
+    const dot = document.createElement("span");
+    dot.className = `ico-dot ico-${color}`;
+    dot.setAttribute("aria-hidden", "true");
+    return dot;
+  }
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("class", `ico ico-emoji${color ? ` ico-${color}` : ""}`);
+  svg.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS(NS, "use");
+  use.setAttribute("href", `#i-${name}`);
+  svg.appendChild(use);
+  return svg;
+}
+
+function replaceEmojisInTextNode(node) {
+  const text = node.nodeValue;
+  if (!text || !EMOJI_TEST.test(text)) return;
+  const parent = node.parentElement;
+  if (!parent || parent.closest(EMOJI_SKIP)) return;
+  const frag = document.createDocumentFragment();
+  const re = new RegExp(EMOJI_PATTERN, "gu");
+  let last = 0, m;
+  while ((m = re.exec(text))) {
+    if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+    frag.appendChild(makeEmojiIcon(m[0]));
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+  node.replaceWith(frag);
+}
+
+function convertEmojis(root) {
+  if (!root) return;
+  if (root.nodeType === Node.TEXT_NODE) { replaceEmojisInTextNode(root); return; }
+  if (root.nodeType !== Node.ELEMENT_NODE || root.closest(EMOJI_SKIP)) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode: (n) => (EMOJI_TEST.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT)
+  });
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(replaceEmojisInTextNode);
+}
+
+function initEmojiIcons() {
+  convertEmojis(document.body);
+  new MutationObserver((mutations) => {
+    for (const m of mutations) {
+      if (m.type === "characterData") convertEmojis(m.target);
+      else m.addedNodes.forEach(convertEmojis);
+    }
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+}
 function injectIconSprite() {
   if (document.getElementById("icon-sprite")) return;
   const symbols = Object.entries(ICONS)
@@ -261,6 +391,7 @@ function initPage() {
     initBackgroundSlideshow();
     injectNavbar();
     initScrollingBanner();
+    initEmojiIcons();
 }
 if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initPage);

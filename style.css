@@ -1071,6 +1071,23 @@ h2 .ico { width: 0.9em; height: 0.9em; vertical-align: -0.08em; color: var(--acc
 .info-icon .ico { width: 1.8rem; height: 1.8rem; }
 .badge-type .ico { width: 1.1em; height: 1.1em; vertical-align: -0.2em; }
 .pilot-section-title .ico { color: #a78bfa; margin-right: 2px; }
+/* Icônes issues des émojis (conversion automatique dans nav.js) */
+.ico-emoji { margin-inline: 0.08em; }
+.ico.ico-green { color: #10b981; }
+.ico.ico-red { color: #ef4444; }
+.ico.ico-amber { color: #f59e0b; }
+.ico.ico-gold { color: #fbbf24; }
+.ico.ico-silver { color: #cbd5e1; }
+.ico.ico-bronze { color: #d97706; }
+.ico-dot {
+  display: inline-block; width: 0.62em; height: 0.62em; border-radius: 50%;
+  margin-inline: 0.15em; vertical-align: 0.02em; background: currentColor; flex-shrink: 0;
+}
+.ico-dot.ico-green { color: #10b981; box-shadow: 0 0 6px rgba(16, 185, 129, 0.6); }
+.ico-dot.ico-red { color: #ef4444; box-shadow: 0 0 6px rgba(239, 68, 68, 0.6); }
+.ico-dot.ico-amber { color: #facc15; }
+.ico-dot.ico-blue { color: #3b82f6; }
+.ico-dot.ico-muted { color: #e2e8f0; }
 .pulse-dot { display: inline-block; flex-shrink: 0; }
 .pulse-dot.is-green { background-color: #10b981; box-shadow: 0 0 10px #10b981; animation-name: pulseDotGreen; }
 @keyframes pulseDotGreen {
