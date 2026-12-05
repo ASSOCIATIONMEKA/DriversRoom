@@ -191,6 +191,12 @@
         <h3>Courses enregistrées</h3>
         <p class="muted-note" style="margin-bottom: 2rem;">Les courses sont triées automatiquement par saison en fonction de leur date d'enregistrement.</p>
         
+        <div style="background: rgba(56, 189, 248, 0.06); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 10px; padding: 1rem 1.2rem; margin-bottom: 2rem;">
+          <p class="muted-note" style="margin: 0 0 0.8rem;">Le M-Rating est recalculé tout seul quand une course S10 est publiée, masquée, modifiée ou supprimée. Seules les courses publiées comptent (une sprint compte pour moitié). Le bouton relance le calcul complet de la saison.</p>
+          <button type="button" id="btnRecomputeMRating" class="btn-validate" style="padding: 10px 18px;">📈 Recalculer le M-Rating S10</button>
+          <p id="mratingStatus" class="muted-note" style="margin: 0.6rem 0 0; font-size: 0.85rem;"></p>
+        </div>
+
         <h4 style="color: #38bdf8; margin-top: 1rem; border-bottom: 2px solid rgba(56, 189, 248, 0.3); padding-bottom: 0.5rem; text-transform: uppercase;">🟢 Saison 10</h4>
         <div id="courseListS10" style="margin-bottom: 3rem;"></div>
 

@@ -17,6 +17,7 @@ import {
   writeBatch,
   deleteField
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { recomputeS10MRating } from "./mrating.js";
 
 /* ---------------- Firebase ---------------- */
 const firebaseConfig = {
@@ -880,7 +881,8 @@ async function loadCourses() {
       try {
         await updateDoc(doc(db, "courses", courseId), { isPublished: !currentState });
         if(window.showToast) window.showToast(`✅ Course ${!currentState ? 'publiée' : 'masquée'} avec succès.`, "success");
-        loadCourses(); 
+        loadCourses();
+        runMRatingRecompute();
       } catch(err) {
         console.error("Erreur de modification du statut:", err);
         if(window.showToast) window.showToast("❌ Erreur lors de la mise à jour.", "error");
@@ -907,6 +909,7 @@ async function loadCourses() {
         }
         await deleteDoc(doc(db, "courses", courseId)); 
         if(window.showToast) window.showToast("✅ Course supprimée avec succès.", "success");
+        runMRatingRecompute();
       } catch(err) {
         console.error("Erreur lors de la suppression:", err);
         if(window.showToast) window.showToast("❌ Erreur de suppression.", "error");
@@ -1044,6 +1047,7 @@ function renderCourseEditTable(course, container) {
 
         if(window.showToast) window.showToast("✅ Modifications sauvegardées avec succès.", "success");
         loadCourses(); // On recharge pour fermer l'onglet et nettoyer l'interface
+        if (course.isPublished !== false) runMRatingRecompute();
       } catch(err) {
         console.error(err);
         if(window.showToast) window.showToast("❌ Erreur de sauvegarde.", "error");
@@ -1073,32 +1077,33 @@ function removeFromRanking(uid) {
   if (idx !== -1) { ranking.splice(idx, 1); selectedUIDs.delete(uid); renderRanking(); }
 }
 
-/* ---------------- ELO ---------------- */
-function computeEloUpdates(rankingArr, ratingsMap, K = 32) {
-  const N = rankingArr.length;
-  if (N < 2) return Object.fromEntries(rankingArr.map(p => [p.uid, ratingsMap[p.uid] ?? 1000]));
-  const pos = Object.fromEntries(rankingArr.map((p, i) => [p.uid, p.position ?? (i + 1)]));
-  const K_eff = K / (N - 1);
-  const delta = Object.fromEntries(rankingArr.map(p => [p.uid, 0]));
-  for (let i = 0; i < N; i++) {
-    const ui = rankingArr[i].uid, Ri = ratingsMap[ui] ?? 1000;
-    for (let j = 0; j < N; j++) {
-      if (i === j) continue;
-      const uj = rankingArr[j].uid, Rj = ratingsMap[uj] ?? 1000;
-      const Sij = pos[ui] < pos[uj] ? 1 : (pos[ui] > pos[uj] ? 0 : 0.5);
-      const Eij = 1 / (1 + Math.pow(10, (Rj - Ri) / 400));
-      delta[ui] += K_eff * (Sij - Eij);
+/* ---------------- M-RATING (façon iRating, voir mrating.js) ---------------- */
+// Rejoue toutes les courses S10 publiées et met à jour les notes.
+// Lancé automatiquement après publication / modification / suppression d'une course.
+let mratingRunning = null;
+async function runMRatingRecompute({ silent = false } = {}) {
+  if (mratingRunning) return mratingRunning;
+  const btn = $("btnRecomputeMRating");
+  const status = $("mratingStatus");
+  if (btn) { btn.disabled = true; btn.textContent = "Calcul en cours..."; }
+  mratingRunning = (async () => {
+    try {
+      const r = await recomputeS10MRating(db);
+      const txt = `M-Rating à jour : ${r.courses} course(s) S10 prise(s) en compte, ${r.changed} note(s) modifiée(s).`;
+      if (status) status.textContent = `${txt} (${new Date().toLocaleString("fr-FR")})`;
+      if (!silent && window.showToast) window.showToast(`✅ ${txt}`, "success");
+      return r;
+    } catch (err) {
+      console.error("Erreur recalcul M-Rating:", err);
+      if (window.showToast) window.showToast("❌ Erreur lors du recalcul du M-Rating.", "error");
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "📈 Recalculer le M-Rating S10"; }
+      mratingRunning = null;
     }
-  }
-  const CLAMP = 9999;
-  const out = {};
-  rankingArr.forEach(p => {
-    const base = ratingsMap[p.uid] ?? 1000;
-    const d = Math.max(-CLAMP, Math.min(CLAMP, delta[p.uid]));
-    out[p.uid] = Math.round(base + d);
-  });
-  return out;
+  })();
+  return mratingRunning;
 }
+$("btnRecomputeMRating")?.addEventListener("click", () => runMRatingRecompute());
 
 /* ---------------- Incidents & Pénalités ---------------- */
 

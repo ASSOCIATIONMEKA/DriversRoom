@@ -1,6 +1,7 @@
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where, writeBatch, deleteField } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { shiftMRatingBase } from "./mrating.js";
 
 // 🔧 Config Firebase
 const firebaseConfig = {
@@ -274,9 +275,13 @@ async function loadAllUsers() {
       input.addEventListener('change', async (e) => {
         const uid = e.target.getAttribute('data-uid');
         const newElo = Number(e.target.value);
+        const oldElo = Number(e.target.dataset.prev ?? e.target.defaultValue);
         try {
           e.target.style.borderColor = '#38bdf8'; // Feedback visuel (Bleu)
           await updateDoc(doc(db, "users", uid), { eloRating: newElo });
+          // Garde la correction lors des prochains recalculs automatiques du M-Rating
+          await shiftMRatingBase(db, uid, oldElo, newElo);
+          e.target.dataset.prev = String(newElo);
           showMsg("M-Rating mis à jour !");
           setTimeout(() => e.target.style.borderColor = 'var(--border-primary)', 1000);
         } catch (err) {

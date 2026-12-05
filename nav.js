@@ -335,7 +335,7 @@ function convertEmojis(root) {
 // Pour modifier une explication, changer le texte "text" ci-dessous.
 const GLOSSARY = [
   { key: "mrating", label: "M-Rating", re: /\bM-Rating\b|\bElo\b/i,
-    text: "Note de niveau, sur le principe du classement Elo aux échecs. Tout le monde démarre à 1000 : elle monte quand vous finissez devant des pilotes mieux notés, et baisse dans le cas inverse. Elle s'ajuste après chaque course officielle." },
+    text: "Note de niveau calculée comme l'iRating d'iRacing. Tout le monde démarre à 1000. Avant chaque course, on estime combien d'adversaires vous devriez battre ; si vous en battez plus, la note monte, sinon elle baisse. Battre des pilotes mieux notés rapporte plus. Mise à jour après chaque course officielle (une sprint compte pour moitié)." },
   { key: "msafety", label: "M-Safety", re: /\bM-Safety\b|points? de licence/i,
     text: "Note de propreté en piste (vos points de licence). Tout le monde démarre à 8. Elle baisse à chaque pénalité ou comportement antisportif et remonte en roulant proprement. 8 ou plus : exemplaire · 5 à 7 : sous surveillance · moins de 5 : critique." },
   { key: "licenceid", label: "Licence ID", re: /\bLicen[cs]e ID\b/i,
