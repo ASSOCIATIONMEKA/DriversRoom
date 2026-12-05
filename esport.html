@@ -2,173 +2,11 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Équipe eSport - MEKA SimRacing</title>
-  <link rel="stylesheet" href="style.css"> 
-  
-  <style>
-    .esport-header { text-align: center; padding: 3rem 2rem 1rem 2rem; }
-    .esport-header img { max-width: 250px; margin-bottom: 1rem; }
-    .esport-header h1 { font-size: 2.5rem; color: white; text-transform: uppercase; margin-bottom: 0.5rem; }
-
-    .portal-content { max-width: 1400px; margin: 0 auto; padding: 0 2rem 6rem 2rem; }
-    
-    .course-box {
-      background: rgba(30, 37, 48, 0.6);
-      padding: 2.5rem;
-      border-radius: 1rem;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: #F8FAFC;
-      margin-bottom: 2rem;
-    }
-    
-    .course-box h2 { font-size: 1.8rem; margin-bottom: 2rem; color: #818cf8; text-align: center; text-transform: uppercase; letter-spacing: 1px; }
-
-    /* Roster */
-    .roster-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
-    @media (max-width: 1000px) { .roster-grid { grid-template-columns: repeat(2, 1fr); } }
-
-    .pilot-card {
-      background: #0f172a; border-radius: 12px; padding: 1.5rem; text-align: center;
-      border: 2px solid transparent; transition: transform 0.3s ease;
-    }
-    .pilot-card:hover { transform: translateY(-5px); }
-    .pilot-name { font-size: 1.2rem; font-weight: 900; color: white; margin-bottom: 1.2rem; }
-    
-    .stat-line { display: flex; justify-content: space-between; padding: 6px 0; font-size: 0.85rem; border-bottom: 1px solid rgba(255,255,255,0.05); }
-    .stat-label { color: #64748b; }
-    .stat-value { color: #f1f5f9; font-weight: 600; }
-
-    /* Tableau des résultats unifié (sans séparations) */
-    .results-table { width: 100%; border-collapse: collapse; table-layout: fixed; background: rgba(15, 23, 42, 0.5); border-radius: 10px; overflow: hidden; }
-    .results-table th, .results-table td { padding: 16px 15px; word-wrap: break-word; vertical-align: middle; transition: background 0.2s ease; }
-    
-    /* Largeurs de colonnes optimisées */
-    .results-table th:nth-child(1), .results-table td:nth-child(1) { width: 11%; }
-    .results-table th:nth-child(2), .results-table td:nth-child(2) { width: 12%; }
-    .results-table th:nth-child(3), .results-table td:nth-child(3) { width: 17%; }
-    .results-table th:nth-child(4), .results-table td:nth-child(4) { width: 19%; }
-    .results-table th:nth-child(5), .results-table td:nth-child(5) { width: 10%; }
-    .results-table th:nth-child(6), .results-table td:nth-child(6) { width: 20%; }
-    .results-table th:nth-child(7), .results-table td:nth-child(7) { width: 11%; text-align: right; }
-
-    .results-table th { color: #94a3b8; font-size: 0.85rem; text-transform: uppercase; text-align: left; background: rgba(255, 255, 255, 0.02); border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
-    .results-table th:last-child { text-align: right; }
-    
-    .results-table td { font-size: 0.95rem; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
-    .results-table tbody tr:last-child td { border-bottom: none; }
-    
-    /* Effet d'animation au survol sur l'ensemble de la ligne unifiée */
-    .results-table tbody tr:not(.details-row):hover td {
-      background: rgba(139, 92, 246, 0.15);
-    }
-    
-    .badge-type { padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; text-transform: uppercase; }
-
-    /* Conteneur de résultat aligné strictement à droite */
-    .result-cell-container {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 12px;
-      width: 100%;
-    }
-    .result-text-stack {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 4px;
-    }
-
-    /* Couleurs de podium strictes : Or, Argent, Bronze */
-    .pos-p1 { color: #ffd700; font-weight: bold; } 
-    .pos-p2 { color: #c0c0c0; font-weight: bold; } 
-    .pos-p3 { color: #cd7f32; font-weight: bold; } 
-    .pos-other { color: #94a3b8; }
-
-    .row-tier {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-weight: normal;
-      color: #f8fafc;
-    }
-
-    .guest-pilot {
-      color: #64748b;
-    }
-
-    .clickable-row {
-      cursor: pointer;
-    }
-    
-    .details-row { display: none; }
-    .details-row td { background: transparent !important; }
-
-    .details-content {
-      background: rgba(15, 23, 42, 0.95);
-      padding: 20px;
-      border-radius: 8px;
-      margin: 10px 0;
-      border-left: 3px solid #8b5cf6;
-      font-size: 0.9rem;
-    }
-    .pilot-section-title {
-      font-weight: bold;
-      color: #c4b5fd;
-      margin-top: 15px;
-      margin-bottom: 8px;
-      font-size: 0.95rem;
-    }
-    .pilot-separator {
-      border: 0;
-      height: 1px;
-      background: rgba(255, 255, 255, 0.1);
-      margin: 25px 0 15px 0;
-    }
-
-    .rounds-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 10px;
-      margin-top: 10px;
-    }
-    .round-card {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 10px 14px;
-      border-radius: 6px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .round-card.joker {
-      opacity: 0.6;
-      border-style: dashed;
-    }
-    .round-info {
-      display: flex;
-      flex-direction: column;
-    }
-    .round-name {
-      font-weight: bold;
-      color: #f8fafc;
-    }
-    .round-date {
-      font-size: 0.75rem;
-      color: #94a3b8;
-    }
-    .arrow-icon {
-      display: inline-block;
-      transition: transform 0.3s ease;
-      flex-shrink: 0;
-    }
-    .arrow-icon.open {
-      transform: rotate(180deg);
-    }
-  </style>
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="portal-page page-esport">
 
   <div id="global-navbar"></div>
   <script type="module" src="nav.js" defer></script>
@@ -176,7 +14,7 @@
   <header class="esport-header">
     <img src="logos/mekasr-logo.png" alt="MEKA eSport Logo">
     <h1>MEKA SimRacing</h1>
-    <p style="color: #94a3b8;">L'excellence sur piste virtuelle, l'esprit d'équipe avant tout.</p>
+    <p>L'excellence sur piste virtuelle, l'esprit d'équipe avant tout.</p>
   </header>
 
   <main class="portal-content">
@@ -184,35 +22,35 @@
     <!-- PRÉSENTATION -->
     <div class="course-box">
       <h2>Qui sommes-nous ?</h2>
-      <p style="text-align: center; max-width: 900px; margin: 0 auto; color: #cbd5e1;">Passion, rigueur et performance. L'écurie <strong>MEKA SimRacing</strong> réunit des pilotes engagés dans les championnats les plus exigeants comme l'ESTACUP. Au-delà du chrono, nous cultivons le partage et la stratégie pour porter nos couleurs au sommet.</p>
+      <p class="esport-intro">Passion, rigueur et performance. L'écurie <strong>MEKA SimRacing</strong> réunit des pilotes engagés dans les championnats les plus exigeants comme l'ESTACUP. Au-delà du chrono, nous cultivons le partage et la stratégie pour porter nos couleurs au sommet.</p>
     </div>
 
     <!-- ROSTER -->
     <div class="course-box">
       <h2>Le Roster Officiel iRacing</h2>
       <div class="roster-grid">
-        <div class="pilot-card" style="border-color: #ec4899;">
+        <div class="pilot-card" style="--c: #ec4899;">
           <div class="pilot-name">Nicolas MOREAU</div>
           <div class="stat-line"><span class="stat-label">Âge</span><span class="stat-value">23 ans</span></div>
           <div class="stat-line"><span class="stat-label">Licence</span><span class="stat-value">Classe A</span></div>
           <div class="stat-line"><span class="stat-label">iRating</span><span class="stat-value">3046</span></div>
           <div class="stat-line"><span class="stat-label">Depuis</span><span class="stat-value">Oct. 2023</span></div>
         </div>
-        <div class="pilot-card" style="border-color: #f59e0b;">
+        <div class="pilot-card" style="--c: #f59e0b;">
           <div class="pilot-name">Ilan GUILBAUD</div>
           <div class="stat-line"><span class="stat-label">Âge</span><span class="stat-value">22 ans</span></div>
           <div class="stat-line"><span class="stat-label">Licence</span><span class="stat-value">Classe A</span></div>
           <div class="stat-line"><span class="stat-label">iRating</span><span class="stat-value">3081</span></div>
           <div class="stat-line"><span class="stat-label">Depuis</span><span class="stat-value">Janv. 2025</span></div>
         </div>
-        <div class="pilot-card" style="border-color: #38bdf8;">
+        <div class="pilot-card" style="--c: #38bdf8;">
           <div class="pilot-name">Marin TOMCZYK</div>
           <div class="stat-line"><span class="stat-label">Âge</span><span class="stat-value">20 ans</span></div>
           <div class="stat-line"><span class="stat-label">Licence</span><span class="stat-value">Classe A</span></div>
           <div class="stat-line"><span class="stat-label">iRating</span><span class="stat-value">3226</span></div>
           <div class="stat-line"><span class="stat-label">Depuis</span><span class="stat-value">Mars 2025</span></div>
         </div>
-        <div class="pilot-card" style="border-color: #10b981;">
+        <div class="pilot-card" style="--c: #10b981;">
           <div class="pilot-name">Timothée JACOBSEN</div>
           <div class="stat-line"><span class="stat-label">Âge</span><span class="stat-value">20 ans</span></div>
           <div class="stat-line"><span class="stat-label">Licence</span><span class="stat-value">Classe A</span></div>
@@ -227,50 +65,50 @@
       <h2>Les championnats en cours</h2>
       
       <!-- CHAMPIONNAT 1 : TFR -->
-      <div class="championship-card" style="background: rgba(15, 23, 42, 0.5); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 20px; margin-bottom: 30px;">
+      <div class="championship-card">
         
         <!-- En-tête du championnat -->
-        <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 15px; margin-bottom: 15px; flex-wrap: wrap; gap: 15px;">
-          <div style="display: flex; align-items: center; gap: 20px;">
-            <img src="logos/tfr-logo.png" alt="Logo TFR" style="max-height: 80px; max-width: 150px; object-fit: contain;">
+        <div class="champ-header">
+          <div class="champ-identity">
+            <img src="logos/tfr-logo.png" alt="Logo TFR">
             <div>
-              <h3 style="margin-bottom: 5px; color: #818cf8; text-transform: uppercase;">TFR (Team's Friday Races)</h3>
-              <span class="badge-type" style="background: rgba(139, 92, 246, 0.2); color: #8b5cf6;">🏆 Type : Équipe</span>
+              <h3>TFR (Team's Friday Races)</h3>
+              <span class="badge-type is-champ">🏆 Type : Équipe</span>
             </div>
           </div>
           <div>
-            <a href="https://gofir.org/GOFIR-Portail/GOFIR-TFR-Portail-index.php" target="_blank" style="display: inline-block; background: linear-gradient(135deg, #6366F1, #8B5CF6); color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: bold; transition: transform 0.2s; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
+            <a href="https://gofir.org/GOFIR-Portail/GOFIR-TFR-Portail-index.php" target="_blank" rel="noopener" class="champ-link">
               Site du championnat
             </a>
           </div>
         </div>
         
         <!-- Informations Équipes & Pilotes -->
-        <div style="padding: 10px 0;">
-          <h4 style="color: #cbd5e1; font-size: 1.1rem; margin-bottom: 15px;">Équipes & Pilotes Inscrits</h4>
+        <div class="champ-section">
+          <h4>Équipes & Pilotes Inscrits</h4>
           
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px;">
+          <div class="entry-grid">
             
             <!-- Équipe 1 : YELLOW -->
-            <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); border-left: 4px solid #eab308; padding: 15px; border-radius: 8px; transition: background 0.3s ease;">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                <strong style="color: #f8fafc; font-size: 1.1rem;">Undercut Academy by MEKA #YELLOW</strong>
-                <span style="background: #eab308; color: #000; padding: 4px 12px; border-radius: 6px; font-weight: 900; font-size: 1rem; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">#23</span>
+            <div class="entry-card" style="--c: #eab308;">
+              <div class="entry-head">
+                <strong>Undercut Academy by MEKA #YELLOW</strong>
+                <span class="entry-number dark-text">#23</span>
               </div>
-              <div style="color: #94a3b8; font-size: 0.95rem; display: flex; flex-direction: column; gap: 4px;">
-                <span><strong>Catégorie :</strong> <span style="color: #38bdf8; font-weight: bold;">PRO</span></span>
+              <div class="entry-info">
+                <span><strong>Catégorie :</strong> <span class="tag-pro">PRO</span></span>
                 <span><strong>Pilotes :</strong> Marin TOMCZYK & Ilan GUILBAUD</span>
               </div>
             </div>
 
             <!-- Équipe 2 : PINK -->
-            <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); border-left: 4px solid #ec4899; padding: 15px; border-radius: 8px; transition: background 0.3s ease;">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                <strong style="color: #f8fafc; font-size: 1.1rem;">Undercut Academy by MEKA #PINK</strong>
-                <span style="background: #ec4899; color: white; padding: 4px 12px; border-radius: 6px; font-weight: 900; font-size: 1rem; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">#53</span>
+            <div class="entry-card" style="--c: #ec4899;">
+              <div class="entry-head">
+                <strong>Undercut Academy by MEKA #PINK</strong>
+                <span class="entry-number">#53</span>
               </div>
-              <div style="color: #94a3b8; font-size: 0.95rem; display: flex; flex-direction: column; gap: 4px;">
-                <span><strong>Catégorie :</strong> <span style="color: #38bdf8; font-weight: bold;">PRO</span></span>
+              <div class="entry-info">
+                <span><strong>Catégorie :</strong> <span class="tag-pro">PRO</span></span>
                 <span><strong>Pilotes :</strong> Nicolas MOREAU & Timothée JACOBSEN</span>
               </div>
             </div>
@@ -279,17 +117,17 @@
         </div>
 
         <!-- Calendrier et Tableau des points -->
-        <div style="margin-top: 30px;">
-          <h4 style="color: #cbd5e1; font-size: 1.1rem; margin-bottom: 15px;">Calendrier & Suivi des points</h4>
-          <div style="overflow-x: auto;">
-            <table class="results-table" style="width: 100%; border-radius: 8px; overflow: hidden; table-layout: auto;">
+        <div class="champ-section">
+          <h4>Calendrier & Suivi des points</h4>
+          <div class="table-scroll">
+            <table class="results-table points-table">
               <thead>
-                <tr style="background: rgba(255, 255, 255, 0.05);">
-                  <th style="width: 20%;">Manche</th>
-                  <th style="width: 25%;">Circuit</th>
-                  <th style="width: 25%;">Date</th>
-                  <th style="text-align: center; color: #eab308; width: 15%;">Pts #YELLOW</th>
-                  <th style="text-align: center; color: #ec4899; width: 15%;">Pts #PINK</th>
+                <tr>
+                  <th>Manche</th>
+                  <th>Circuit</th>
+                  <th>Date</th>
+                  <th class="pts-col" style="--c: #eab308;">Pts #YELLOW</th>
+                  <th class="pts-col" style="--c: #ec4899;">Pts #PINK</th>
                 </tr>
               </thead>
               <tbody>
@@ -297,35 +135,35 @@
                   <td><strong>Manche 1</strong></td>
                   <td>Ledenon</td>
                   <td>Ven. 23/10/2026</td>
-                  <td style="text-align: center; color: #64748b; font-style: italic;">À venir</td>
-                  <td style="text-align: center; color: #64748b; font-style: italic;">À venir</td>
+                  <td class="pts-col is-pending">À venir</td>
+                  <td class="pts-col is-pending">À venir</td>
                 </tr>
                 <tr>
                   <td><strong>Manche 2</strong></td>
                   <td>Mugello</td>
                   <td>Ven. 06/11/2026</td>
-                  <td style="text-align: center; color: #64748b; font-style: italic;">À venir</td>
-                  <td style="text-align: center; color: #64748b; font-style: italic;">À venir</td>
+                  <td class="pts-col is-pending">À venir</td>
+                  <td class="pts-col is-pending">À venir</td>
                 </tr>
                 <tr>
                   <td><strong>Manche 3</strong></td>
                   <td>Indianapolis</td>
                   <td>Ven. 20/11/2026</td>
-                  <td style="text-align: center; color: #64748b; font-style: italic;">À venir</td>
-                  <td style="text-align: center; color: #64748b; font-style: italic;">À venir</td>
+                  <td class="pts-col is-pending">À venir</td>
+                  <td class="pts-col is-pending">À venir</td>
                 </tr>
                 <tr>
                   <td><strong>Manche 4</strong></td>
                   <td>Mexico</td>
                   <td>Ven. 04/12/2026</td>
-                  <td style="text-align: center; color: #64748b; font-style: italic;">À venir</td>
-                  <td style="text-align: center; color: #64748b; font-style: italic;">À venir</td>
+                  <td class="pts-col is-pending">À venir</td>
+                  <td class="pts-col is-pending">À venir</td>
                 </tr>
                 <!-- Ligne du Total -->
-                <tr style="background: rgba(255, 255, 255, 0.03); border-top: 2px solid rgba(255, 255, 255, 0.1);">
-                  <td colspan="3" style="text-align: right; color: #f8fafc; font-weight: bold; font-size: 1.05rem; padding-right: 20px;">TOTAL DU CHAMPIONNAT :</td>
-                  <td style="text-align: center; color: #eab308; font-weight: 900; font-size: 1.2rem;">0</td>
-                  <td style="text-align: center; color: #ec4899; font-weight: 900; font-size: 1.2rem;">0</td>
+                <tr class="total-row">
+                  <td colspan="3" class="total-label">TOTAL DU CHAMPIONNAT :</td>
+                  <td class="pts-col total-val" style="--c: #eab308;">0</td>
+                  <td class="pts-col total-val" style="--c: #ec4899;">0</td>
                 </tr>
               </tbody>
             </table>
@@ -336,74 +174,74 @@
       <!-- FIN CHAMPIONNAT 1 : TFR -->
 
       <!-- SÉPARATEUR ENTRE CHAMPIONNATS -->
-      <hr style="border: 0; height: 1px; background: rgba(255, 255, 255, 0.1); margin: 30px 0;">
+      <hr class="champ-separator">
       
       <!-- CHAMPIONNAT 2 : CFS 2 -->
-      <div class="championship-card" style="background: rgba(15, 23, 42, 0.5); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 20px; margin-bottom: 30px;">
+      <div class="championship-card">
         
         <!-- En-tête du championnat -->
-        <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 15px; margin-bottom: 15px; flex-wrap: wrap; gap: 15px;">
-          <div style="display: flex; align-items: center; gap: 20px;">
-            <img src="logos/cfs-logo.png" alt="Logo CFS 2" style="max-height: 80px; max-width: 150px; object-fit: contain;">
+        <div class="champ-header">
+          <div class="champ-identity">
+            <img src="logos/cfs-logo.png" alt="Logo CFS 2">
             <div>
-              <h3 style="margin-bottom: 5px; color: #818cf8; text-transform: uppercase;">CFS 2 (Championnat Francophone de Sprint)</h3>
-              <span class="badge-type" style="background: rgba(16, 185, 129, 0.2); color: #10b981;">🏆 Type : Solo</span>
+              <h3>CFS 2 (Championnat Francophone de Sprint)</h3>
+              <span class="badge-type is-solo">🏆 Type : Solo</span>
             </div>
           </div>
           <div>
-            <a href="https://gofir.org/GOFIR-Portail/GOFIR-CFS-Portail-index.php" target="_blank" style="display: inline-block; background: linear-gradient(135deg, #6366F1, #8B5CF6); color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: bold; transition: transform 0.2s; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
+            <a href="https://gofir.org/GOFIR-Portail/GOFIR-CFS-Portail-index.php" target="_blank" rel="noopener" class="champ-link">
               Site du championnat
             </a>
           </div>
         </div>
         
         <!-- Informations Pilotes -->
-        <div style="padding: 10px 0;">
-          <h4 style="color: #cbd5e1; font-size: 1.1rem; margin-bottom: 15px;">Pilotes Inscrits</h4>
+        <div class="champ-section">
+          <h4>Pilotes Inscrits</h4>
           
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px;">
+          <div class="entry-grid is-solo">
             
             <!-- Pilote : Marin -->
-            <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); border-left: 4px solid #38bdf8; padding: 15px; border-radius: 8px; transition: background 0.3s ease;">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                <strong style="color: #f8fafc; font-size: 1.1rem;">Marin TOMCZYK</strong>
-                <span style="background: #38bdf8; color: white; padding: 4px 12px; border-radius: 6px; font-weight: 900; font-size: 0.95rem; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">#96</span>
+            <div class="entry-card" style="--c: #38bdf8;">
+              <div class="entry-head">
+                <strong>Marin TOMCZYK</strong>
+                <span class="entry-number">#96</span>
               </div>
-              <div style="color: #94a3b8; font-size: 0.95rem; display: flex; flex-direction: column; gap: 4px;">
-                <span><strong>Split :</strong> <span style="color: #f8fafc; font-weight: bold;">ELITE</span></span>
+              <div class="entry-info">
+                <span><strong>Split :</strong> <span class="tag-strong">ELITE</span></span>
               </div>
             </div>
 
             <!-- Pilote : Ilan -->
-            <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); border-left: 4px solid #f59e0b; padding: 15px; border-radius: 8px; transition: background 0.3s ease;">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                <strong style="color: #f8fafc; font-size: 1.1rem;">Ilan GUILBAUD</strong>
-                <span style="background: #f59e0b; color: white; padding: 4px 12px; border-radius: 6px; font-weight: 900; font-size: 0.95rem; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">#6</span>
+            <div class="entry-card" style="--c: #f59e0b;">
+              <div class="entry-head">
+                <strong>Ilan GUILBAUD</strong>
+                <span class="entry-number">#6</span>
               </div>
-              <div style="color: #94a3b8; font-size: 0.95rem; display: flex; flex-direction: column; gap: 4px;">
-                <span><strong>Split :</strong> <span style="color: #94a3b8; font-style: italic;">ELITE</span></span>
+              <div class="entry-info">
+                <span><strong>Split :</strong> <span class="tag-muted">ELITE</span></span>
               </div>
             </div>
             
             <!-- Pilote : Nicolas -->
-            <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); border-left: 4px solid #ec4899; padding: 15px; border-radius: 8px; transition: background 0.3s ease;">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                <strong style="color: #f8fafc; font-size: 1.1rem;">Nicolas MOREAU</strong>
-                <span style="background: #475569; color: white; padding: 4px 12px; border-radius: 6px; font-weight: 900; font-size: 0.95rem; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">TBD</span>
+            <div class="entry-card" style="--c: #ec4899;">
+              <div class="entry-head">
+                <strong>Nicolas MOREAU</strong>
+                <span class="entry-number is-tbd">TBD</span>
               </div>
-              <div style="color: #94a3b8; font-size: 0.95rem; display: flex; flex-direction: column; gap: 4px;">
-                <span><strong>Split :</strong> <span style="color: #94a3b8; font-style: italic;">ELITE</span></span>
+              <div class="entry-info">
+                <span><strong>Split :</strong> <span class="tag-muted">ELITE</span></span>
               </div>
             </div>
             
             <!-- Pilote : Timothée -->
-            <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); border-left: 4px solid #10b981; padding: 15px; border-radius: 8px; transition: background 0.3s ease;">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                <strong style="color: #f8fafc; font-size: 1.1rem;">Timothée JACOBSEN</strong>
-                <span style="background: #475569; color: white; padding: 4px 12px; border-radius: 6px; font-weight: 900; font-size: 0.95rem; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">TBD</span>
+            <div class="entry-card" style="--c: #10b981;">
+              <div class="entry-head">
+                <strong>Timothée JACOBSEN</strong>
+                <span class="entry-number is-tbd">TBD</span>
               </div>
-              <div style="color: #94a3b8; font-size: 0.95rem; display: flex; flex-direction: column; gap: 4px;">
-                <span><strong>Split :</strong> <span style="color: #94a3b8; font-style: italic;">ELITE</span></span>
+              <div class="entry-info">
+                <span><strong>Split :</strong> <span class="tag-muted">ELITE</span></span>
               </div>
             </div>
 
@@ -411,19 +249,19 @@
         </div>
 
         <!-- Calendrier et Tableau des points -->
-        <div style="margin-top: 30px;">
-          <h4 style="color: #cbd5e1; font-size: 1.1rem; margin-bottom: 15px;">Calendrier & Suivi des points</h4>
-          <div style="overflow-x: auto;">
-            <table class="results-table" style="width: 100%; border-radius: 8px; overflow: hidden; table-layout: auto;">
+        <div class="champ-section">
+          <h4>Calendrier & Suivi des points</h4>
+          <div class="table-scroll">
+            <table class="results-table points-table">
               <thead>
-                <tr style="background: rgba(255, 255, 255, 0.05);">
-                  <th style="width: 15%;">Manche</th>
-                  <th style="width: 20%;">Circuit</th>
-                  <th style="width: 15%;">Date</th>
-                  <th style="text-align: center; color: #38bdf8; width: 12.5%;">Pts Marin</th>
-                  <th style="text-align: center; color: #f59e0b; width: 12.5%;">Pts Ilan</th>
-                  <th style="text-align: center; color: #ec4899; width: 12.5%;">Pts Nicolas</th>
-                  <th style="text-align: center; color: #10b981; width: 12.5%;">Pts Timothée</th>
+                <tr>
+                  <th>Manche</th>
+                  <th>Circuit</th>
+                  <th>Date</th>
+                  <th class="pts-col" style="--c: #38bdf8;">Pts Marin</th>
+                  <th class="pts-col" style="--c: #f59e0b;">Pts Ilan</th>
+                  <th class="pts-col" style="--c: #ec4899;">Pts Nicolas</th>
+                  <th class="pts-col" style="--c: #10b981;">Pts Timothée</th>
                 </tr>
               </thead>
               <tbody>
@@ -431,54 +269,54 @@
                   <td><strong>Manche 1</strong></td>
                   <td>Hungaroring</td>
                   <td>Mer. 07/10/2026</td>
-                  <td style="text-align: center; color: #64748b; font-style: italic;">14</td>
-                  <td style="text-align: center; color: #64748b; font-style: italic;">DNS</td>
-                  <td style="text-align: center; color: #64748b; font-style: italic;">8</td>
-                  <td style="text-align: center; color: #64748b; font-style: italic;">24</td>
+                  <td class="pts-col is-pending">14</td>
+                  <td class="pts-col is-pending">DNS</td>
+                  <td class="pts-col is-pending">8</td>
+                  <td class="pts-col is-pending">24</td>
                 </tr>
                 <tr>
                   <td><strong>Manche 2</strong></td>
                   <td>Ledenon</td>
                   <td>Mer. 21/10/2026</td>
-                  <td style="text-align: center; color: #64748b; font-style: italic;">À venir</td>
-                  <td style="text-align: center; color: #64748b; font-style: italic;">À venir</td>
-                  <td style="text-align: center; color: #64748b; font-style: italic;">À venir</td>
-                  <td style="text-align: center; color: #64748b; font-style: italic;">À venir</td>
+                  <td class="pts-col is-pending">À venir</td>
+                  <td class="pts-col is-pending">À venir</td>
+                  <td class="pts-col is-pending">À venir</td>
+                  <td class="pts-col is-pending">À venir</td>
                 </tr>
                 <tr>
                   <td><strong>Manche 3</strong></td>
                   <td>Mugello</td>
                   <td>Mer. 04/11/2026</td>
-                  <td style="text-align: center; color: #64748b; font-style: italic;">À venir</td>
-                  <td style="text-align: center; color: #64748b; font-style: italic;">À venir</td>
-                  <td style="text-align: center; color: #64748b; font-style: italic;">À venir</td>
-                  <td style="text-align: center; color: #64748b; font-style: italic;">À venir</td>
+                  <td class="pts-col is-pending">À venir</td>
+                  <td class="pts-col is-pending">À venir</td>
+                  <td class="pts-col is-pending">À venir</td>
+                  <td class="pts-col is-pending">À venir</td>
                 </tr>
                 <tr>
                   <td><strong>Manche 4</strong></td>
                   <td>Indianapolis</td>
                   <td>Mer. 18/11/2026</td>
-                  <td style="text-align: center; color: #64748b; font-style: italic;">À venir</td>
-                  <td style="text-align: center; color: #64748b; font-style: italic;">À venir</td>
-                  <td style="text-align: center; color: #64748b; font-style: italic;">À venir</td>
-                  <td style="text-align: center; color: #64748b; font-style: italic;">À venir</td>
+                  <td class="pts-col is-pending">À venir</td>
+                  <td class="pts-col is-pending">À venir</td>
+                  <td class="pts-col is-pending">À venir</td>
+                  <td class="pts-col is-pending">À venir</td>
                 </tr>
                 <tr>
                   <td><strong>Manche 5</strong></td>
                   <td>Mexico</td>
                   <td>Mer. 02/12/2026</td>
-                  <td style="text-align: center; color: #64748b; font-style: italic;">À venir</td>
-                  <td style="text-align: center; color: #64748b; font-style: italic;">À venir</td>
-                  <td style="text-align: center; color: #64748b; font-style: italic;">À venir</td>
-                  <td style="text-align: center; color: #64748b; font-style: italic;">À venir</td>
+                  <td class="pts-col is-pending">À venir</td>
+                  <td class="pts-col is-pending">À venir</td>
+                  <td class="pts-col is-pending">À venir</td>
+                  <td class="pts-col is-pending">À venir</td>
                 </tr>
                 <!-- Ligne du Total -->
-                <tr style="background: rgba(255, 255, 255, 0.03); border-top: 2px solid rgba(255, 255, 255, 0.1);">
-                  <td colspan="3" style="text-align: right; color: #f8fafc; font-weight: bold; font-size: 1.05rem; padding-right: 20px;">TOTAL DU CHAMPIONNAT :</td>
-                  <td style="text-align: center; color: #38bdf8; font-weight: 900; font-size: 1.2rem;">0</td>
-                  <td style="text-align: center; color: #f59e0b; font-weight: 900; font-size: 1.2rem;">0</td>
-                  <td style="text-align: center; color: #ec4899; font-weight: 900; font-size: 1.2rem;">0</td>
-                  <td style="text-align: center; color: #10b981; font-weight: 900; font-size: 1.2rem;">0</td>
+                <tr class="total-row">
+                  <td colspan="3" class="total-label">TOTAL DU CHAMPIONNAT :</td>
+                  <td class="pts-col total-val" style="--c: #38bdf8;">0</td>
+                  <td class="pts-col total-val" style="--c: #f59e0b;">0</td>
+                  <td class="pts-col total-val" style="--c: #ec4899;">0</td>
+                  <td class="pts-col total-val" style="--c: #10b981;">0</td>
                 </tr>
               </tbody>
             </table>
@@ -493,7 +331,7 @@
     <!-- PALMARÈS & HISTORIQUE (CHRONOLOGIQUE INVERSÉ) -->
     <div class="course-box">
       <h2>Palmarès & Historique des courses</h2>
-      <div style="overflow-x: auto;">
+      <div class="table-scroll">
         <table class="results-table">
           <thead>
             <tr>
@@ -503,7 +341,7 @@
               <th>Véhicule</th>
               <th>Split</th>
               <th>Pilotes</th>
-              <th style="text-align: right;">Résultat</th>
+              <th>Résultat</th>
             </tr>
           </thead>
           <tbody>
@@ -511,7 +349,7 @@
             <!-- 24H DE SPA (11/07/2026) -->
             <tr>
               <td>11/07/2026</td>
-              <td><span class="badge-type" style="background: rgba(236, 72, 153, 0.2); color: #ec4899;">Course</span></td>
+              <td><span class="badge-type is-race">Course</span></td>
               <td><strong>24H de Spa</strong></td>
               <td>Ferrari 296 GT3</td>
               <td>Split 12</td>
@@ -522,18 +360,18 @@
             <!-- 24H DU NÜRBURGRING (02/05/2026) -->
             <tr>
               <td>02/05/2026</td>
-              <td><span class="badge-type" style="background: rgba(236, 72, 153, 0.2); color: #ec4899;">Course</span></td>
+              <td><span class="badge-type is-race">Course</span></td>
               <td><strong>24H du Nürburgring</strong></td>
               <td>Porsche 911 GT3 R</td>
               <td>Split 4</td>
               <td>T. Jacobsen, M. Tomczyk, <span class="guest-pilot">C. Lecureuil, T. Chamand, W. Clement</span></td>
-              <td><strong style="color: #38bdf8;">P5</strong></td>
+              <td><strong class="pos-top">P5</strong></td>
             </tr>
 
             <!-- CFS GOFIR 2026 (GT3) -->
             <tr class="clickable-row" onclick="toggleChampDetails()">
               <td>2026</td>
-              <td><span class="badge-type" style="background: rgba(139, 92, 246, 0.2); color: #8b5cf6;">Championnat</span></td>
+              <td><span class="badge-type is-champ">Championnat</span></td>
               <td><strong>CFS GoFiR</strong></td>
               <td>
                 <div class="row-tier">
@@ -557,7 +395,7 @@
                 <div class="result-cell-container">
                   <div class="result-text-stack">
                     <span class="pos-p1">P1</span>
-                    <span style="color: #38bdf8;">P9</span>
+                    <span class="pos-top">P9</span>
                   </div>
                   <span class="arrow-icon" id="arrow">▼</span>
                 </div>
@@ -649,36 +487,36 @@
             <!-- 12H DE SEBRING (28/03/2026) -->
             <tr>
               <td>28/03/2026</td>
-              <td><span class="badge-type" style="background: rgba(236, 72, 153, 0.2); color: #ec4899;">Course</span></td>
+              <td><span class="badge-type is-race">Course</span></td>
               <td><strong>12H de Sebring</strong></td>
               <td>Porsche 963 GTP</td>
               <td>Split 29</td>
               <td>I. Guilbaud, M. Tomczyk, T. Jacobsen</td>
-              <td><strong style="color: #38bdf8;">P6</strong></td>
+              <td><strong class="pos-top">P6</strong></td>
             </tr>
 
             <!-- 24H DE DAYTONA (17/01/2026) -->
             <tr>
               <td>17/01/2026</td>
-              <td><span class="badge-type" style="background: rgba(236, 72, 153, 0.2); color: #ec4899;">Course</span></td>
+              <td><span class="badge-type is-race">Course</span></td>
               <td><strong>24H de Daytona</strong></td>
               <td>Porsche 963 GTP</td>
               <td>Split 24</td>
               <td>N. Moreau, I. Guilbaud, M. Tomczyk</td>
-              <td><strong style="color: #38bdf8;">P6</strong></td>
+              <td><strong class="pos-top">P6</strong></td>
             </tr>
 
             <!-- CFE GOFIR 2025-2026 (GT4 AM) -->
             <tr class="clickable-row" onclick="toggleGt4Details()">
               <td>2025-2026</td>
-              <td><span class="badge-type" style="background: rgba(139, 92, 246, 0.2); color: #8b5cf6;">Championnat</span></td>
+              <td><span class="badge-type is-champ">Championnat</span></td>
               <td><strong>CFE GoFiR</strong></td>
               <td>Porsche 718 GT4</td>
               <td>Amateur</td>
               <td>N. Moreau, I. Guilbaud, M. Tomczyk, T. Jacobsen</td>
               <td>
                 <div class="result-cell-container">
-                  <span style="color: #c0c0c0; font-weight: bold;">P2 (AM)</span>
+                  <span class="pos-p2">P2 (AM)</span>
                   <span class="arrow-icon" id="arrow-gt4">▼</span>
                 </div>
               </td>
@@ -692,31 +530,31 @@
                   <div class="rounds-grid">
                     <div class="round-card">
                       <div class="round-info"><span class="round-name">Manche 1 : Spa-Francorchamps</span><span class="round-date">20/09/2025</span></div>
-                      <span style="color: #38bdf8; font-weight: bold;">P12</span>
+                      <span class="pos-top">P12</span>
                     </div>
                     <div class="round-card joker">
                       <div class="round-info"><span class="round-name">Manche 2 : Suzuka</span><span class="round-date">11/10/2025</span></div>
-                      <span style="color: #ef4444; font-weight: bold;">DNF</span>
+                      <span class="pos-dnf">DNF</span>
                     </div>
                     <div class="round-card">
                       <div class="round-info"><span class="round-name">Manche 3 : Hockenheim</span><span class="round-date">01/11/2025</span></div>
-                      <span style="color: #38bdf8; font-weight: bold;">P4</span>
+                      <span class="pos-top">P4</span>
                     </div>
                     <div class="round-card">
                       <div class="round-info"><span class="round-name">Manche 4 : Road America</span><span class="round-date">29/11/2025</span></div>
-                      <span style="color: #38bdf8; font-weight: bold;">P10</span>
+                      <span class="pos-top">P10</span>
                     </div>
                     <div class="round-card">
                       <div class="round-info"><span class="round-name">Manche 5 : Virginia</span><span class="round-date">07/02/2026</span></div>
-                      <span style="color: #38bdf8; font-weight: bold;">P8</span>
+                      <span class="pos-top">P8</span>
                     </div>
                     <div class="round-card">
                       <div class="round-info"><span class="round-name">Manche 6 : Le Mans</span><span class="round-date">07/03/2026</span></div>
-                      <span style="color: #38bdf8; font-weight: bold;">P7</span>
+                      <span class="pos-top">P7</span>
                     </div>
                     <div class="round-card joker">
                       <div class="round-info"><span class="round-name">Manche 7 : Magny-Cours</span><span class="round-date">04/04/2026</span></div>
-                      <span style="color: #ef4444; font-weight: bold;">DNF</span>
+                      <span class="pos-dnf">DNF</span>
                     </div>
                   </div>
                 </div>
@@ -726,25 +564,25 @@
             <!-- 24H DU NÜRBURGRING (07/06/2025) -->
             <tr>
               <td>07/06/2025</td>
-              <td><span class="badge-type" style="background: rgba(236, 72, 153, 0.2); color: #ec4899;">Course</span></td>
+              <td><span class="badge-type is-race">Course</span></td>
               <td><strong>24H du Nürburgring</strong></td>
               <td>Porsche 911 GT3 R</td>
               <td>Split 5</td>
               <td>M. Tomczyk, A. Maufroy, <span class="guest-pilot">W. Villatier, H. Lebatteux, A. Reverdy, N. Vansteene</span></td>
-              <td><strong style="color: #38bdf8;">P38</strong></td>
+              <td><strong class="pos-top">P38</strong></td>
             </tr>
 
             <!-- CFE GOFIR 2024-2025 (PRO) -->
             <tr class="clickable-row" onclick="togglePro2024Details()">
               <td>2024-2025</td>
-              <td><span class="badge-type" style="background: rgba(139, 92, 246, 0.2); color: #8b5cf6;">Championnat</span></td>
+              <td><span class="badge-type is-champ">Championnat</span></td>
               <td><strong>CFE GoFiR</strong></td>
               <td>Porsche 911 GT3 R</td>
               <td>PRO</td>
               <td>Nicolas Moreau, Alexandre Maufroy</td>
               <td>
                 <div class="result-cell-container">
-                  <span style="color: #38bdf8; font-weight: bold;">P19 (PRO)</span>
+                  <span class="pos-top">P19 (PRO)</span>
                   <span class="arrow-icon" id="arrow-pro2024">▼</span>
                 </div>
               </td>
@@ -758,27 +596,27 @@
                   <div class="rounds-grid">
                     <div class="round-card">
                       <div class="round-info"><span class="round-name">Prologue : Spa (4h)</span><span class="round-date">12/10/2024</span></div>
-                      <span style="color: #38bdf8; font-weight: bold;">P14</span>
+                      <span class="pos-top">P14</span>
                     </div>
                     <div class="round-card">
                       <div class="round-info"><span class="round-name">Manche 1 : Mugello (6h)</span><span class="round-date">02/11/2024</span></div>
-                      <span style="color: #38bdf8; font-weight: bold;">P7</span>
+                      <span class="pos-top">P7</span>
                     </div>
                     <div class="round-card">
                       <div class="round-info"><span class="round-name">Manche 2 : Nürburgring (4h)</span><span class="round-date">11/01/2025</span></div>
-                      <span style="color: #38bdf8; font-weight: bold;">P5</span>
+                      <span class="pos-top">P5</span>
                     </div>
                     <div class="round-card">
                       <div class="round-info"><span class="round-name">Manche 3 : Silverstone (6h)</span><span class="round-date">08/02/2025</span></div>
-                      <span style="color: #38bdf8; font-weight: bold;">P6</span>
+                      <span class="pos-top">P6</span>
                     </div>
                     <div class="round-card">
                       <div class="round-info"><span class="round-name">Manche 4 : Portimão (4h)</span><span class="round-date">08/03/2025</span></div>
-                      <span style="color: #38bdf8; font-weight: bold;">P22</span>
+                      <span class="pos-top">P22</span>
                     </div>
                     <div class="round-card">
                       <div class="round-info"><span class="round-name">Manche 5 : Monza (6h)</span><span class="round-date">12/04/2025</span></div>
-                      <span style="color: #38bdf8; font-weight: bold;">P36</span>
+                      <span class="pos-top">P36</span>
                     </div>
                   </div>
                 </div>

@@ -165,11 +165,74 @@ function injectNavbar() {
     });
 }
 
+// ====== DIAPORAMA D'ARRIÈRE-PLAN (fondu enchaîné) ======
+// Images WebP compressées (dossier bg/). Pour en ajouter/retirer une : modifier cette liste.
+const BG_IMAGES = [
+    "bg_ec_1", "bg_ec_2", "bg_ec_3", "bg_ec_4", "bg_ec_6", "bg_ec_7",
+    "bg_es_1", "bg_es_2", "bg_es_3", "bg_es_4", "bg_es_5"
+].map(n => `bg/${n}.webp`);
+const BG_DURATION = 6000; // temps d'affichage de chaque image (ms)
+
+function initBackgroundSlideshow() {
+    if (document.getElementById("bg-slideshow")) return;
+    const box = document.createElement("div");
+    box.id = "bg-slideshow";
+    box.setAttribute("aria-hidden", "true");
+    const layers = [document.createElement("div"), document.createElement("div")];
+    layers.forEach(l => { l.className = "bg-layer"; box.appendChild(l); });
+    document.body.prepend(box);
+
+    // L'image suivante n'est affichée qu'une fois entièrement téléchargée
+    const load = (src) => new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(true);
+        img.onerror = () => resolve(false);
+        img.src = src;
+    });
+
+    let index = Math.floor(Math.random() * BG_IMAGES.length);
+    let front = 0;
+
+    const show = async (i) => {
+        if (!(await load(BG_IMAGES[i]))) return;
+        const next = layers[1 - front];
+        next.style.backgroundImage = `url('${BG_IMAGES[i]}')`;
+        next.classList.add("is-visible");
+        layers[front].classList.remove("is-visible");
+        front = 1 - front;
+    };
+
+    show(index);
+
+    // Pas d'animation si l'utilisateur a demandé à réduire les mouvements
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    setInterval(() => {
+        if (document.hidden) return; // en pause quand l'onglet n'est pas visible
+        index = (index + 1) % BG_IMAGES.length;
+        show(index);
+    }, BG_DURATION);
+}
+
+// ====== BANDEAU DÉFILANT DU BAS (accueil, contact) ======
+// Recopie 3 fois la liste des logos pour que le défilement soit continu
+function initScrollingBanner() {
+    const track = document.getElementById("bannerTrack");
+    const block = track?.querySelector(".banner-items");
+    if (!block || track.dataset.ready) return;
+    track.dataset.ready = "1";
+    for (let i = 0; i < 3; i++) track.appendChild(block.cloneNode(true));
+}
+
 // Lancement de l'injection
-if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", injectNavbar);
-} else {
+function initPage() {
+    initBackgroundSlideshow();
     injectNavbar();
+    initScrollingBanner();
+}
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initPage);
+} else {
+    initPage();
 }
 
 // ====== SYSTÈME DE NOTIFICATIONS GLOBALES (TOASTS & CONFIRM) ======
