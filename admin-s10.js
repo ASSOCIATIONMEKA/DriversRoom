@@ -13,7 +13,9 @@ import {
   addDoc,
   query,
   where,
-  onSnapshot
+  onSnapshot,
+  writeBatch,
+  deleteField
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* ---------------- Firebase ---------------- */
@@ -52,6 +54,39 @@ async function loadPrivateById() {
     const snap = await getDocs(collection(db, "users_private"));
     snap.forEach(d => map.set(d.id, d.data() || {}));
   } catch (e) { console.warn("users_private indisponible :", e); }
+  return map;
+}
+
+// Inscriptions S10 : identifiant Steam + statut de cotisation sont dans estacup_s10_signups_private
+// (lisible par le pilote et les admins). Migration automatique (une fois) des anciennes inscriptions
+// qui avaient encore ces champs dans la partie publique.
+const SIGNUP_PRIVATE_KEYS = ["steamID64", "steamId", "paymentStatus"];
+async function migrateSignupPrivateData(signupDocs) {
+  const todo = signupDocs.filter(d => SIGNUP_PRIVATE_KEYS.some(k => d.data()[k] !== undefined));
+  if (!todo.length) return 0;
+  for (let i = 0; i < todo.length; i += 200) {
+    const batch = writeBatch(db);
+    todo.slice(i, i + 200).forEach(d => {
+      const x = d.data();
+      const priv = {};
+      if (x.steamID64 || x.steamId) priv.steamID64 = x.steamID64 || x.steamId;
+      if (x.paymentStatus) priv.paymentStatus = x.paymentStatus;
+      if (Object.keys(priv).length) batch.set(doc(db, "estacup_s10_signups_private", d.id), priv, { merge: true });
+      const clear = {};
+      SIGNUP_PRIVATE_KEYS.forEach(k => { if (x[k] !== undefined) clear[k] = deleteField(); });
+      batch.update(d.ref, clear);
+    });
+    await batch.commit();
+  }
+  console.info(`🔒 ${todo.length} inscription(s) S10 : Steam ID et cotisation déplacés en privé.`);
+  return todo.length;
+}
+async function loadSignupPrivateById() {
+  const map = new Map();
+  try {
+    const snap = await getDocs(collection(db, "estacup_s10_signups_private"));
+    snap.forEach(d => map.set(d.id, d.data() || {}));
+  } catch (e) { console.warn("estacup_s10_signups_private indisponible :", e); }
   return map;
 }
 const DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1563937942009938020/C-F_miSFZr7bu61hCzhRGrGWcIy3tMKvuI48I0aEjgK6hY0FcPO-39S91pY2gHhO5wKL";
@@ -2271,15 +2306,20 @@ document.addEventListener("DOMContentLoaded", () => {
           btnSave.textContent = "Enregistrement...";
 
           try {
-              await updateDoc(doc(db, "estacup_s10_signups", id), {
+              const batch = writeBatch(db);
+              batch.update(doc(db, "estacup_s10_signups", id), {
                   firstName: first,
                   lastName: last,
                   teamName: team,
                   raceNumber: Number(num),
-                  steamID64: steam,
-                  paymentStatus: pay,
                   liveryChoice: liv
               });
+              // Steam ID + cotisation : partie privée de l'inscription
+              batch.set(doc(db, "estacup_s10_signups_private", id), {
+                  steamID64: steam,
+                  paymentStatus: pay
+              }, { merge: true });
+              await batch.commit();
               modal.classList.add("hidden");
               overlay.classList.add("hidden");
               loadEstacupSignups();
@@ -2350,8 +2390,13 @@ async function loadEstacupSignups() {
   list.innerHTML = `<div class="loading-inline"><div class="spinner"></div> Chargement des engagements S10...</div>`;
   
   try {
-    const snap = await getDocs(collection(db, "estacup_s10_signups"));
-    const [usersSnap, privById] = await Promise.all([getDocs(collection(db, "users")), loadPrivateById()]);
+    let snap = await getDocs(collection(db, "estacup_s10_signups"));
+    try {
+      if (await migrateSignupPrivateData(snap.docs)) snap = await getDocs(collection(db, "estacup_s10_signups"));
+    } catch (e) { console.error("Migration des inscriptions privées impossible :", e); }
+    const [usersSnap, privById, signupPrivById] = await Promise.all([
+      getDocs(collection(db, "users")), loadPrivateById(), loadSignupPrivateById()
+    ]);
     const usersById = new Map();
     // Fusion profil public + données privées (date de naissance pour l'âge)
     usersSnap.forEach(u => usersById.set(u.id, { ...u.data(), ...(privById.get(u.id) || {}) }));
@@ -2361,7 +2406,7 @@ async function loadEstacupSignups() {
     const validatedDone = []; 
 
     snap.forEach(docu => {
-      const sData = docu.data();
+      const sData = { ...docu.data(), ...(signupPrivById.get(docu.id) || {}) };
       const uid = sData.uid || docu.id;
       const uData = usersById.get(uid) || {};
 
@@ -2611,6 +2656,7 @@ async function loadEstacupSignups() {
         const id = e.target.getAttribute('data-id');
         e.target.disabled = true;
         await deleteDoc(doc(db, "estacup_s10_signups", id));
+        await deleteDoc(doc(db, "estacup_s10_signups_private", id)).catch(() => {});
         loadEstacupSignups();
       });
     });

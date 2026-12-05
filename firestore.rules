@@ -1,0 +1,274 @@
+rules_version = '2';
+
+// =====================================================================
+//  Règles Firestore — MEKA SimRacing / ESTACUP
+//  À publier dans : Console Firebase > Firestore Database > Règles
+// =====================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Helpers ----------
+    function signedIn() {
+      return request.auth != null;
+    }
+    function userPath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+    function mapPath(uid) {
+      return /databases/$(database)/documents/authMap/$(uid);
+    }
+    function signupPath(uid) {
+      return /databases/$(database)/documents/estacup_s10_signups/$(uid);
+    }
+
+    // Admin = champ admin == true sur son profil (direct ou via authMap)
+    function isAdmin() {
+      return signedIn() && (
+        (exists(userPath(request.auth.uid))
+          && get(userPath(request.auth.uid)).data.get('admin', false) == true)
+        || (exists(mapPath(request.auth.uid))
+          && get(userPath(get(mapPath(request.auth.uid)).data.pilotUid)).data.get('admin', false) == true)
+      );
+    }
+
+    // L'identifiant "uid" (profil) appartient-il au membre connecté ?
+    // (son uid de connexion, ou l'ancien profil auquel un admin l'a rattaché)
+    function isOwner(uid) {
+      return signedIn() && (
+        request.auth.uid == uid
+        || (exists(mapPath(request.auth.uid))
+          && get(mapPath(request.auth.uid)).data.pilotUid == uid)
+      );
+    }
+
+    // Rôles qu'un membre peut se donner lui-même (Staff / Streamer : admin uniquement)
+    function selfRole(role) {
+      return role in ['Pilote', 'Ingénieur / Stratège', 'Spectateur / Fan', 'Autre'];
+    }
+
+    // Champs du profil public qu'un membre ne peut jamais modifier lui-même
+    function protectedFields() {
+      return ['admin', 'licenseClass', 'licenceClass', 'license', 'licence', 'licenceId',
+              'eloRating', 'licensePoints', 'licenseId', 'raceCount', 'uid', 'createdAt',
+              'email', 'dob', 'birthDate', 'birthday', 'dateNaissance', 'naissance'];
+    }
+
+    // Équipe ESTACUP S10 du membre connecté (via son inscription)
+    function myTeamIs(teamId) {
+      return (exists(signupPath(request.auth.uid))
+          && get(signupPath(request.auth.uid)).data.get('teamName', '').trim() == teamId)
+        || (exists(mapPath(request.auth.uid))
+          && exists(signupPath(get(mapPath(request.auth.uid)).data.pilotUid))
+          && get(signupPath(get(mapPath(request.auth.uid)).data.pilotUid)).data.get('teamName', '').trim() == teamId);
+    }
+
+    // =================================================================
+    //  MEMBRES
+    // =================================================================
+
+    // Profil public : nom, licence, ratings... (plus d'email ni de date de naissance)
+    match /users/{userId} {
+      allow read: if signedIn();
+
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.get('admin', false) == false
+        && request.resource.data.get('eloRating', 1000) == 1000
+        && request.resource.data.get('licensePoints', 8) == 8
+        && request.resource.data.get('raceCount', 0) == 0
+        && request.resource.data.get('licenseClass', 'Rookie') == 'Rookie'
+        && !request.resource.data.keys().hasAny(['licenceClass', 'license', 'licence',
+              'email', 'dob', 'birthDate', 'birthday', 'dateNaissance', 'naissance'])
+        && selfRole(request.resource.data.get('role', 'Pilote'));
+
+      allow update: if isOwner(userId)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(protectedFields())
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['role'])
+            || selfRole(request.resource.data.role));
+
+      allow read, write: if isAdmin();
+
+      // Historiques de course : lecture publique (archives), écriture admin
+      match /raceHistory/{raceId} {
+        allow read: if true;
+        allow write: if isAdmin();
+      }
+      match /raceHistory_s10/{raceId} {
+        allow read: if true;
+        allow write: if isAdmin();
+      }
+    }
+
+    // Données privées : email + date de naissance (le membre et les admins seulement)
+    match /users_private/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+
+      allow create: if isOwner(userId)
+        && request.resource.data.keys().hasOnly(['email', 'dob'])
+        && request.resource.data.get('email', request.auth.token.email) == request.auth.token.email;
+
+      // Le membre peut modifier sa date de naissance, pas son email
+      allow update: if isOwner(userId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['dob']);
+
+      allow read, write: if isAdmin();
+    }
+
+    // Lien compte de connexion -> ancien profil pilote : créé uniquement par un admin
+    match /authMap/{authUid} {
+      allow read: if signedIn() && request.auth.uid == authUid;
+      allow read, write: if isAdmin();
+    }
+
+    // Demandes de rattachement à un ancien profil (validées par un admin)
+    match /claimRequests/{authUid} {
+      allow read: if signedIn() && request.auth.uid == authUid;
+      allow create: if signedIn()
+        && request.auth.uid == authUid
+        && request.resource.data.keys().hasOnly(['pilotUid', 'firstName', 'lastName', 'createdAt'])
+        && request.resource.data.pilotUid != authUid
+        && exists(userPath(request.resource.data.pilotUid))
+        && get(userPath(request.resource.data.pilotUid)).data.get('admin', false) != true;
+      allow delete: if signedIn() && request.auth.uid == authUid;
+      allow read, write: if isAdmin();
+    }
+
+    // Compteur public de comptes (accueil)
+    match /stats/public {
+      allow read: if true;
+      // +1 uniquement, dans le batch qui crée son propre profil
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usersCount'])
+        && request.resource.data.usersCount == resource.data.usersCount + 1
+        && !exists(userPath(request.auth.uid))
+        && existsAfter(userPath(request.auth.uid));
+      allow write: if isAdmin();
+    }
+
+    // =================================================================
+    //  ESTACUP S10 — données des membres (chacun ne touche que les siennes)
+    // =================================================================
+
+    // Inscriptions : le pilote crée la sienne (non validée), puis peut seulement
+    // cocher "livrée déposée". Validation, paiement, édition : admin.
+    // Partie publique (grille, classements) : sans identifiant Steam ni statut de cotisation
+    match /estacup_s10_signups/{signupId} {
+      allow read: if true;
+
+      allow create: if isOwner(signupId)
+        && request.resource.data.keys().hasOnly(['uid', 'firstName', 'lastName',
+              'teamName', 'raceNumber', 'carChoice', 'liveryChoice',
+              'isValidated', 'updatedAt'])
+        && request.resource.data.uid == signupId
+        && request.resource.data.isValidated == false;
+
+      allow update: if isOwner(signupId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['liveryImplemented']);
+
+      allow write: if isAdmin();
+    }
+
+    // Partie privée de l'inscription : identifiant Steam + statut de cotisation
+    // (le pilote et les admins seulement)
+    match /estacup_s10_signups_private/{signupId} {
+      allow read: if isOwner(signupId) || isAdmin();
+
+      allow create: if isOwner(signupId)
+        && request.resource.data.keys().hasOnly(['steamID64', 'paymentStatus'])
+        && request.resource.data.paymentStatus in ['adherent', 'paye_5e'];
+
+      allow write: if isAdmin();
+    }
+
+    // Votes circuits : un vote par pilote, modifiable par lui seul
+    match /estacup_s10_circuit_votes/{voterId} {
+      allow read: if signedIn();
+      allow create: if isOwner(voterId)
+        && request.resource.data.keys().hasOnly(['round2', 'round5', 'userName', 'updatedAt']);
+      allow update: if isOwner(voterId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['round2', 'round5', 'userName', 'updatedAt']);
+      allow write: if isAdmin();
+    }
+
+    // Réclamations : visibles par leur auteur et les admins ; traitées par les admins
+    match /estacup_s10_reclamations/{reclamId} {
+      allow read: if isAdmin() || isOwner(resource.data.uid);
+      allow create: if signedIn()
+        && isOwner(request.resource.data.uid)
+        && request.resource.data.keys().hasOnly(['uid', 'piloteName', 'dateCourse', 'split',
+              'incidentType', 'lap', 'involvedPilots', 'description', 'videoUrl',
+              'status', 'isTreated', 'createdAt'])
+        && request.resource.data.status == 'en attente'
+        && request.resource.data.isTreated == false;
+      allow update, delete: if isAdmin();
+    }
+
+    // Équipes sœurs : modifiables par les membres de l'équipe concernée
+    match /estacup_s10_teams_config/{teamId} {
+      allow read: if true;
+      allow create: if signedIn()
+        && myTeamIs(teamId)
+        && request.resource.data.keys().hasOnly(['sisterTeams'])
+        && request.resource.data.sisterTeams is list;
+      allow update: if signedIn()
+        && myTeamIs(teamId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sisterTeams'])
+        && request.resource.data.sisterTeams is list;
+      allow write: if isAdmin();
+    }
+
+    // =================================================================
+    //  DONNÉES GÉRÉES PAR LES ADMINS (lecture publique)
+    // =================================================================
+    match /courses/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /incidents/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /config/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Anciennes réclamations S9 : admins uniquement
+    match /reclamations/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    // =================================================================
+    //  AUTRES COLLECTIONS
+    //  - attendances_* : chaque pilote gère uniquement SA présence
+    //  - archives S9 (estacup_signups, estacup_votes...) et le reste :
+    //    lecture publique, écriture admin
+    //  Les collections privées ci-dessus sont exclues de la lecture publique.
+    // =================================================================
+    function privateCollections() {
+      return ['users', 'users_private', 'authMap', 'claimRequests',
+              'estacup_s10_signups_private', 'estacup_s10_reclamations', 'estacup_s10_circuit_votes', 'reclamations'];
+    }
+
+    match /{coll}/{docId} {
+      allow read: if !(coll in privateCollections());
+      allow write: if isAdmin();
+
+      // Présences aux courses (attendances_prologue, attendances_manche1, ...)
+      allow create: if coll.matches('attendances_.+')
+        && isOwner(docId)
+        && request.resource.data.keys().hasOnly(['userId', 'userName', 'status', 'timestamp'])
+        && request.resource.data.status in ['present', 'absent', 'tentative'];
+      allow update: if coll.matches('attendances_.+')
+        && isOwner(docId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['userId', 'userName', 'status', 'timestamp'])
+        && request.resource.data.status in ['present', 'absent', 'tentative'];
+    }
+
+    match /{coll}/{docId}/{sub=**} {
+      allow read: if !(coll in privateCollections());
+      allow write: if isAdmin();
+    }
+  }
+}

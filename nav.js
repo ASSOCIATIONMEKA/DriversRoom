@@ -385,12 +385,45 @@ function initScrollingBanner() {
     for (let i = 0; i < 3; i++) track.appendChild(block.cloneNode(true));
 }
 
+// ====== PIED DE PAGE COMMUN (ajouté automatiquement en bas de chaque page) ======
+function injectFooter() {
+    if (document.querySelector(".site-footer")) return;
+    const year = Math.max(2026, new Date().getFullYear());
+    const social = (href, img, label) =>
+        `<a href="${href}" target="_blank" rel="noopener noreferrer" title="${label}" aria-label="${label}"><img src="logos/${img}" alt=""></a>`;
+    const footer = document.createElement("footer");
+    footer.className = "site-footer";
+    footer.innerHTML = `
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <a href="index.html"><img src="meka.svg" alt="MEKA SimRacing" class="footer-logo"></a>
+          <p>Le simracing de l'association MEKA : championnat ESTACUP et équipe eSport, à l'ESTACA Laval.</p>
+        </div>
+        <nav class="footer-links" aria-label="Liens du pied de page">
+          <a href="contact.html">Contact</a>
+          <a href="partenaires.html">Partenaires</a>
+          <a href="mentions-legales.html">Mentions légales</a>
+          <a href="confidentialite.html">Confidentialité</a>
+        </nav>
+        <div class="footer-social">
+          ${social("https://discord.gg/jB6yDhQFyw", "discord-logo.png", "Discord")}
+          ${social("https://www.instagram.com/team_meka", "insta-logo.png", "Instagram")}
+          ${social("https://www.youtube.com/@asso_meka", "youtube-logo.png", "YouTube")}
+          ${social("https://twitch.tv/asso_meka", "twitch-logo.png", "Twitch")}
+          ${social("https://www.tiktok.com/@team_meka", "tiktok-logo.png", "TikTok")}
+        </div>
+      </div>
+      <p class="footer-copy">© ${year} MEKA SimRacing · Association MEKA · <a href="mailto:meka@estaca.eu">meka@estaca.eu</a></p>`;
+    document.body.appendChild(footer);
+}
+
 // Lancement de l'injection
 function initPage() {
     injectIconSprite();
     initBackgroundSlideshow();
     injectNavbar();
     initScrollingBanner();
+    injectFooter();
     initEmojiIcons();
 }
 if (document.readyState === "loading") {

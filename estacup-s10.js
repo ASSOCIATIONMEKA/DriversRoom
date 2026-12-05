@@ -2,7 +2,7 @@
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
-  getFirestore, doc, getDoc, collection, getDocs, query, where, updateDoc, addDoc, setDoc, onSnapshot
+  getFirestore, doc, getDoc, collection, getDocs, query, where, updateDoc, addDoc, setDoc, onSnapshot, writeBatch
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* ======================== Firebase ======================== */
@@ -176,7 +176,7 @@ async function ensureSignupCache() {
   if (signupCache.size > 0) return;
   try {
     const snap = await getDocs(collection(db, "estacup_s10_signups"));
-    snap.forEach(d => { const x = d.data() || {}; if (!x.uid) return; signupCache.set(x.uid, { teamName: (x.teamName || "").toString(), raceNumber: x.raceNumber, carChoice: x.carChoice, steamID64: x.steamID64 || x.steamId || "" }); });
+    snap.forEach(d => { const x = d.data() || {}; if (!x.uid) return; signupCache.set(x.uid, { teamName: (x.teamName || "").toString(), raceNumber: x.raceNumber, carChoice: x.carChoice }); });
   } catch (e) {}
 }
 async function getRaceHistoryEntry(uid, raceId) {
@@ -1299,19 +1299,24 @@ async function loadEstacupForm(userData) {
             return;
           }
 
-          await setDoc(docRef, {
+          // Partie publique (grille) + partie privée (Steam ID, cotisation : pilote et admins seulement)
+          const batch = writeBatch(db);
+          batch.set(docRef, {
             uid: currentUid,
             firstName: fName,
             lastName: lName,
-            paymentStatus: status,
             teamName: team,
             raceNumber: num,
             carChoice: "FIA F3 2026",
-            steamID64: steam,
             liveryChoice: liveryChoice,
             isValidated: false,
             updatedAt: new Date()
           });
+          batch.set(doc(db, "estacup_s10_signups_private", currentUid), {
+            steamID64: steam,
+            paymentStatus: status
+          });
+          await batch.commit();
 
           // --- WEBHOOK DISCORD INSCRIPTION ---
           await sendDiscordWebhook({
@@ -1343,9 +1348,14 @@ async function loadEstacupForm(userData) {
     }
 
     // --- AFFICHAGE DE L'INSCRIPTION VALIDÉE ---
-    const data = docSnap.data();
+    const data = { ...docSnap.data() };
     const isValidated = data.isValidated === true;
-    
+    // Statut de cotisation : document privé (ancien champ public en secours)
+    try {
+      const privSignup = await getDoc(doc(db, "estacup_s10_signups_private", currentUid));
+      if (privSignup.exists()) Object.assign(data, privSignup.data());
+    } catch (e) { console.warn("Inscription privée indisponible :", e); }
+
     let statusText = "Non renseigné";
     if (data.paymentStatus === "adherent") statusText = "Adhérent MEKA";
     if (data.paymentStatus === "paye_5e") statusText = "Frais d'inscription (5€) payés";

@@ -372,6 +372,7 @@ async function deleteUserAccount(uid, name = "", email = "") {
     // Données privées et éventuelle demande de rattachement en attente
     await Promise.all([
       deleteDoc(doc(db, "users_private", uid)),
+      deleteDoc(doc(db, "estacup_s10_signups_private", uid)),
       ...[...mapIds].map(id => deleteDoc(doc(db, "claimRequests", id)))
     ]);
 
@@ -480,12 +481,13 @@ async function acceptClaim(req) {
   const accountUid = req.id;       // compte de connexion du nouveau membre
   const pilotUid = req.pilotUid;   // ancien profil pilote
   try {
-    const [newProfileSnap, newPrivSnap, legacySnap, newSignupSnap, legacySignupSnap] = await Promise.all([
+    const [newProfileSnap, newPrivSnap, legacySnap, newSignupSnap, legacySignupSnap, newSignupPrivSnap] = await Promise.all([
       getDoc(doc(db, "users", accountUid)),
       getDoc(doc(db, "users_private", accountUid)),
       getDoc(doc(db, "users", pilotUid)),
       getDoc(doc(db, "estacup_s10_signups", accountUid)),
-      getDoc(doc(db, "estacup_s10_signups", pilotUid))
+      getDoc(doc(db, "estacup_s10_signups", pilotUid)),
+      getDoc(doc(db, "estacup_s10_signups_private", accountUid))
     ]);
     if (!legacySnap.exists()) { showMsg("L'ancien profil n'existe plus.", "error"); return; }
 
@@ -507,6 +509,11 @@ async function acceptClaim(req) {
     if (newSignupSnap.exists() && !legacySignupSnap.exists()) {
       batch.set(doc(db, "estacup_s10_signups", pilotUid), { ...newSignupSnap.data(), uid: pilotUid });
       batch.delete(doc(db, "estacup_s10_signups", accountUid));
+      // Partie privée de l'inscription (Steam ID, cotisation)
+      if (newSignupPrivSnap.exists()) {
+        batch.set(doc(db, "estacup_s10_signups_private", pilotUid), newSignupPrivSnap.data());
+        batch.delete(doc(db, "estacup_s10_signups_private", accountUid));
+      }
     }
     // 5. Suppression du profil temporaire créé à l'inscription + de la demande
     if (newProfileSnap.exists()) batch.delete(doc(db, "users", accountUid));

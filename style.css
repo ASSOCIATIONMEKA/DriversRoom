@@ -1087,6 +1087,59 @@ h2 .ico { width: 0.9em; height: 0.9em; vertical-align: -0.08em; color: var(--acc
 .notfound-box .notfound-help { margin: 1.8rem 0 0; font-size: 0.85rem; color: var(--text-muted); }
 .notfound-help a { color: #38bdf8; font-weight: 600; }
 
+/* Pied de page commun (injecté par nav.js) */
+.site-footer {
+  position: relative; z-index: 1; padding: 2.2rem 1.5rem 1.2rem;
+  margin-top: auto; align-self: stretch; width: 100%; box-sizing: border-box; /* collé en bas même sur les pages courtes */
+  background: rgba(8, 11, 20, 0.92); border-top: 1px solid rgba(99, 102, 241, 0.35);
+  color: var(--text-muted); font-size: 0.9rem;
+}
+body:has(.scrolling-banner) .site-footer { padding-bottom: 4.5rem; } /* reste visible au-dessus du bandeau défilant */
+.footer-inner {
+  max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1.4fr 1fr auto; gap: 2rem; align-items: center;
+}
+.footer-logo { height: 30px; width: auto; display: block; margin-bottom: 0.6rem; }
+.site-footer .footer-brand p { margin: 0; max-width: 360px; line-height: 1.5; font-size: 0.85rem; color: var(--text-muted); }
+.footer-links { display: grid; grid-template-columns: repeat(2, auto); gap: 0.5rem 1.5rem; justify-content: start; }
+.footer-links a { color: #cbd5e1; text-decoration: none; font-weight: 500; }
+.footer-links a:hover { color: #38bdf8; }
+.footer-social { display: flex; gap: 0.6rem; }
+.footer-social a {
+  width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); transition: transform 0.2s, border-color 0.2s;
+}
+.footer-social a:hover { transform: translateY(-2px); border-color: rgba(56, 189, 248, 0.6); }
+.footer-social img { width: 20px; height: 20px; object-fit: contain; }
+.site-footer .footer-copy {
+  max-width: 1200px; margin: 1.8rem auto 0; padding-top: 1rem; border-top: 1px solid rgba(255, 255, 255, 0.06);
+  text-align: center; font-size: 0.8rem; color: #64748b;
+}
+.footer-copy a { color: #94a3b8; text-decoration: none; }
+.footer-copy a:hover { color: #38bdf8; }
+@media (max-width: 900px) {
+  .footer-inner { grid-template-columns: 1fr; gap: 1.4rem; text-align: center; justify-items: center; }
+  .footer-logo { margin-inline: auto; }
+  .footer-links { justify-content: center; }
+}
+
+/* Pages Mentions légales et Confidentialité */
+.legal-content { max-width: 900px; margin-inline: auto; }
+.page-legal .course-box { margin-bottom: 1.5rem; }
+.page-legal .course-box:hover { transform: none; }
+.legal-list { margin: 0.5rem 0 0; padding-left: 1.2rem; }
+.page-legal .legal-list li {
+  list-style: disc; padding: 0.3rem 0; margin: 0; background: none; border: none; box-shadow: none; transform: none;
+  color: var(--text-secondary, #cbd5e1); line-height: 1.6;
+}
+.page-legal .legal-list li::before { display: none; }
+.legal-table { width: 100%; border-collapse: collapse; margin: 0.5rem 0 1rem; font-size: 0.92rem; }
+.legal-table th { text-align: left; color: #38bdf8; padding: 0.6rem 0.8rem; border-bottom: 1px solid rgba(56, 189, 248, 0.3); }
+.legal-table td { padding: 0.7rem 0.8rem; border-bottom: 1px solid rgba(255, 255, 255, 0.06); vertical-align: top; line-height: 1.5; }
+.legal-table td:first-child { width: 42%; }
+.page-legal .text-link { color: #38bdf8; font-weight: 600; text-decoration: none; }
+.page-legal .text-link:hover { text-decoration: underline; }
+.page-legal .legal-note { padding: 0.8rem 1rem; border-left: 3px solid #f59e0b; background: rgba(245, 158, 11, 0.07); border-radius: 6px; }
+
 /* Icônes issues des émojis (conversion automatique dans nav.js) */
 .ico-emoji { margin-inline: 0.08em; }
 .ico.ico-green { color: #10b981; }
