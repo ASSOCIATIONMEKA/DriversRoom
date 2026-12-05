@@ -168,53 +168,71 @@ if (registerForm) {
       localStorage.setItem("isLoggedIn", "true");
 
       const allUsers = await getDocs(collection(db, "users"));
-      // Ancien profil pilote réclamable : même nom, pas encore d'email, pas admin
+      // Ancien profil pilote au même nom (hors admins) : rattachement possible, mais validé par un admin
       const existing = allUsers.docs.find(docu => {
         const d = docu.data();
-        return d.firstName === firstName && d.lastName === lastName && !d.email && d.admin !== true;
+        return docu.id !== firebaseUser.uid && d.firstName === firstName && d.lastName === lastName && d.admin !== true;
       });
 
       // Seuls ces rôles peuvent être choisis par l'utilisateur (vérifié aussi par les règles Firestore)
       const safeRole = SELF_ROLES.includes(role) ? role : "Pilote";
 
-      if (existing) {
-        // Rattachement atomique (authMap + email) : exigé par les règles Firestore
+      // Profil public (users) : sans email ni date de naissance
+      const userRef = doc(db, "users", firebaseUser.uid);
+      const newUser = {
+        uid: firebaseUser.uid,
+        firstName,
+        lastName,
+        role: safeRole,
+        licenseId: "PILOT-" + Math.random().toString(36).substring(2, 6).toUpperCase(),
+        eloRating: 1000,
+        licensePoints: 8,
+        raceCount: 0,
+        createdAt: new Date(),
+        admin: false
+      };
+      // Données privées (users_private) : lisibles seulement par le membre et les admins
+      const privateRef = doc(db, "users_private", firebaseUser.uid);
+      // Email tel qu'enregistré par Firebase Auth (normalisé) : les règles le comparent au compte connecté
+      const privateData = { email: firebaseUser.email || email, dob };
+
+      try {
+        // Création du profil + données privées + incrément du compteur public dans le même batch
         const batch = writeBatch(db);
-        batch.set(doc(db, "authMap", firebaseUser.uid), { pilotUid: existing.id });
-        batch.update(doc(db, "users", existing.id), { email, uid: existing.id, role: safeRole });
+        batch.set(userRef, newUser);
+        batch.set(privateRef, privateData);
+        batch.update(doc(db, "stats", "public"), { usersCount: increment(1) });
         await batch.commit();
-      } else {
-        const userRef = doc(db, "users", firebaseUser.uid);
-        const newUser = {
-          uid: firebaseUser.uid,
-          email,
-          firstName,
-          lastName,
-          dob,
-          role: safeRole,
-          licenseId: "PILOT-" + Math.random().toString(36).substring(2, 6).toUpperCase(),
-          eloRating: 1000,
-          licensePoints: 8,
-          raceCount: 0,
-          createdAt: new Date(),
-          admin: false
-        };
+      } catch (batchErr) {
+        // Compteur absent ou refusé : on crée au moins le profil (un admin resynchronise le compteur)
+        console.warn("Compteur public non incrémenté :", batchErr);
+        const batch = writeBatch(db);
+        batch.set(userRef, newUser);
+        batch.set(privateRef, privateData);
+        await batch.commit();
+      }
+
+      // Demande de rattachement à l'ancien profil : un admin la valide dans "Gestion Droits"
+      let claimSent = false;
+      if (existing) {
         try {
-          // Création du profil + incrément du compteur public dans le même batch
-          const batch = writeBatch(db);
-          batch.set(userRef, newUser);
-          batch.update(doc(db, "stats", "public"), { usersCount: increment(1) });
-          await batch.commit();
-        } catch (batchErr) {
-          // Compteur absent ou refusé : on crée au moins le profil (un admin resynchronise le compteur)
-          console.warn("Compteur public non incrémenté :", batchErr);
-          await setDoc(userRef, newUser);
+          await setDoc(doc(db, "claimRequests", firebaseUser.uid), {
+            pilotUid: existing.id,
+            firstName,
+            lastName,
+            createdAt: new Date()
+          });
+          claimSent = true;
+        } catch (claimErr) {
+          console.warn("Demande de rattachement non envoyée :", claimErr);
         }
       }
 
-      setSuccess("Compte créé avec succès !");
+      setSuccess(claimSent
+        ? "Compte créé ! Un ancien profil pilote à ton nom existe : un admin va vérifier et y rattacher ton compte (historique et points)."
+        : "Compte créé avec succès !");
       isRegistering = false;
-      setTimeout(() => redirectUser(false), 800);
+      setTimeout(() => redirectUser(false), claimSent ? 4000 : 800);
     } catch (err) {
       console.error(err);
       // Compte Auth créé mais profil refusé : on déconnecte pour ne pas laisser un compte sans profil

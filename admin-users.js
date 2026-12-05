@@ -1,6 +1,6 @@
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where, writeBatch, deleteField } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // 🔧 Config Firebase
 const firebaseConfig = {
@@ -68,16 +68,64 @@ onAuthStateChanged(auth, async (user) => {
   }
 });
 
+// 🔒 Migration (automatique, une fois) : déplace email et date de naissance
+// des profils publics (users) vers les documents privés (users_private)
+const PRIVATE_KEYS = ["email", "dob", "birthDate", "birthday", "dateNaissance", "naissance"];
+let migrationDone = false;
+
+async function migratePrivateData(usersSnap) {
+  if (migrationDone) return;
+  migrationDone = true;
+  const todo = usersSnap.docs.filter(d => PRIVATE_KEYS.some(k => d.data()[k] !== undefined));
+  if (!todo.length) return;
+
+  for (let i = 0; i < todo.length; i += 200) { // 2 écritures par membre, max 500 par batch
+    const batch = writeBatch(db);
+    todo.slice(i, i + 200).forEach(d => {
+      const data = d.data();
+      const priv = {};
+      if (data.email) priv.email = data.email;
+      const dob = data.dob || data.birthDate || data.birthday || data.dateNaissance || data.naissance;
+      if (dob) priv.dob = dob;
+      if (Object.keys(priv).length) batch.set(doc(db, "users_private", d.id), priv, { merge: true });
+
+      const cleanup = {};
+      PRIVATE_KEYS.forEach(k => { if (data[k] !== undefined) cleanup[k] = deleteField(); });
+      batch.update(doc(db, "users", d.id), cleanup);
+    });
+    await batch.commit();
+  }
+  showMsg(`🔒 Données privées sécurisées pour ${todo.length} membre(s).`);
+}
+
 // 👥 Chargement de tous les utilisateurs
 async function loadAllUsers() {
   try {
-    const querySnapshot = await getDocs(collection(db, "users"));
+    let querySnapshot = await getDocs(collection(db, "users"));
+    if (!migrationDone) {
+      try {
+        await migratePrivateData(querySnapshot);
+        querySnapshot = await getDocs(collection(db, "users"));
+      } catch (migErr) {
+        console.error("Migration des données privées impossible :", migErr);
+      }
+    }
+
+    // Données privées (email) : lisibles uniquement par les admins
+    const privById = new Map();
+    try {
+      const privSnap = await getDocs(collection(db, "users_private"));
+      privSnap.forEach(d => privById.set(d.id, d.data() || {}));
+    } catch (e) { console.warn("users_private indisponible :", e); }
+
+    await loadClaimRequests(querySnapshot);
+
     const tbody = $("usersTableBody");
     tbody.innerHTML = "";
 
     const usersList = [];
-    querySnapshot.forEach((doc) => {
-      usersList.push({ uid: doc.id, ...doc.data() });
+    querySnapshot.forEach((d) => {
+      usersList.push({ ...d.data(), ...(privById.get(d.id) || {}), uid: d.id });
     });
     usersList.sort((a, b) => (a.lastName || "").localeCompare(b.lastName || ""));
 
@@ -321,6 +369,12 @@ async function deleteUserAccount(uid, name = "", email = "") {
     mapIds.add(uid);
     await Promise.all([...mapIds].map(id => deleteDoc(doc(db, "authMap", id))));
 
+    // Données privées et éventuelle demande de rattachement en attente
+    await Promise.all([
+      deleteDoc(doc(db, "users_private", uid)),
+      ...[...mapIds].map(id => deleteDoc(doc(db, "claimRequests", id)))
+    ]);
+
     await deleteDoc(doc(db, "users", uid));
     await loadAllUsers();
 
@@ -335,5 +389,135 @@ async function deleteUserAccount(uid, name = "", email = "") {
   } catch (err) {
     console.error("Erreur lors de la suppression :", err);
     showMsg("Erreur lors de la suppression du compte.", "error");
+  }
+}
+
+// =====================================================================
+// 🔗 DEMANDES DE RATTACHEMENT À UN ANCIEN PROFIL PILOTE
+// À l'inscription, si un ancien profil porte le même nom, le nouveau membre
+// crée une demande (claimRequests/{uidDuCompte}). Un admin l'accepte ou la refuse.
+// =====================================================================
+async function loadClaimRequests(usersSnap) {
+  const box = $("claimsSection");
+  if (!box) return;
+
+  const usersById = new Map(usersSnap.docs.map(d => [d.id, d.data() || {}]));
+  let requests = [];
+  try {
+    const snap = await getDocs(collection(db, "claimRequests"));
+    requests = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  } catch (e) {
+    console.warn("Demandes de rattachement indisponibles :", e);
+  }
+
+  if (!requests.length) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+
+  // Profils déjà rattachés à un compte (pour avertir l'admin)
+  const linkedPilots = new Set();
+  try {
+    const mapSnap = await getDocs(collection(db, "authMap"));
+    mapSnap.forEach(d => linkedPilots.add(d.data().pilotUid));
+  } catch (e) { /* lecture admin : ne devrait pas échouer */ }
+
+  box.classList.remove("hidden");
+  box.innerHTML = `
+    <h3 style="margin: 0 0 0.5rem; color: #f59e0b; font-size: 1.3rem;">🔗 Demandes de rattachement (${requests.length})</h3>
+    <p style="margin: 0 0 1rem; color: var(--text-muted); font-size: 0.95rem;">
+      Ces nouveaux comptes portent le même nom qu'un ancien profil pilote. Accepter leur donne l'historique, les points et la licence de l'ancien profil :
+      vérifie que c'est bien la même personne (Discord, email...).
+    </p>
+    ${requests.map(r => {
+      const legacy = usersById.get(r.pilotUid);
+      const newProfile = usersById.get(r.id);
+      const legacyName = legacy ? `${legacy.firstName || ""} ${legacy.lastName || ""}`.trim() : "Profil introuvable";
+      const legacyInfo = legacy ? `Licence ${legacy.licenseClass || "Rookie"} • M-Rating ${legacy.eloRating ?? 1000} • M-Safety ${legacy.licensePoints ?? 8}` : "";
+      const warn = !legacy
+        ? `<div style="color:#f87171; font-size:0.85rem; margin-top:4px;">⚠️ L'ancien profil n'existe plus : refuse la demande.</div>`
+        : linkedPilots.has(r.pilotUid)
+          ? `<div style="color:#f87171; font-size:0.85rem; margin-top:4px;">⚠️ Cet ancien profil est déjà rattaché à un autre compte.</div>`
+          : "";
+      return `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; background: rgba(2,6,23,0.6); border:1px solid rgba(245,158,11,0.3); border-radius:8px; padding:0.9rem 1rem; margin-bottom:0.6rem;">
+          <div>
+            <div style="color:#fff; font-weight:600;">${escapeHtml(`${r.firstName || ""} ${r.lastName || ""}`.trim())}
+              <span style="color:var(--text-muted); font-weight:400; font-size:0.85rem;">(nouveau compte${newProfile ? "" : " — profil supprimé"})</span></div>
+            <div style="color:var(--text-secondary); font-size:0.9rem;">➜ ancien profil : <strong>${escapeHtml(legacyName)}</strong> ${legacyInfo ? `<span style="color:var(--text-muted);">(${escapeHtml(legacyInfo)})</span>` : ""}</div>
+            ${warn}
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn-claim-accept" data-id="${escapeHtml(r.id)}" ${legacy ? "" : "disabled"} style="background: linear-gradient(135deg, var(--accent-success), #16a34a); font-size:0.8rem; padding:0.5rem 1rem; margin:0;">✅ Accepter</button>
+            <button class="btn-claim-refuse" data-id="${escapeHtml(r.id)}" style="background: linear-gradient(135deg, var(--accent-danger), #dc2626); font-size:0.8rem; padding:0.5rem 1rem; margin:0;">✖ Refuser</button>
+          </div>
+        </div>`;
+    }).join("")}
+  `;
+
+  box.querySelectorAll(".btn-claim-accept").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const req = requests.find(r => r.id === btn.dataset.id);
+      if (!req) return;
+      const ok = await showConfirm(`Rattacher le compte de <strong>${escapeHtml(`${req.firstName} ${req.lastName}`)}</strong> à l'ancien profil ?<br><br>Son profil créé à l'inscription sera remplacé par l'ancien (historique, points, licence).`);
+      if (ok) await acceptClaim(req);
+    });
+  });
+  box.querySelectorAll(".btn-claim-refuse").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const ok = await showConfirm("Refuser cette demande ? Le membre garde son nouveau profil, sans l'historique de l'ancien.");
+      if (!ok) return;
+      try {
+        await deleteDoc(doc(db, "claimRequests", btn.dataset.id));
+        showMsg("Demande refusée.");
+        await loadAllUsers();
+      } catch (err) {
+        console.error("Erreur refus rattachement :", err);
+        showMsg("Erreur lors du refus de la demande.", "error");
+      }
+    });
+  });
+}
+
+async function acceptClaim(req) {
+  const accountUid = req.id;       // compte de connexion du nouveau membre
+  const pilotUid = req.pilotUid;   // ancien profil pilote
+  try {
+    const [newProfileSnap, newPrivSnap, legacySnap, newSignupSnap, legacySignupSnap] = await Promise.all([
+      getDoc(doc(db, "users", accountUid)),
+      getDoc(doc(db, "users_private", accountUid)),
+      getDoc(doc(db, "users", pilotUid)),
+      getDoc(doc(db, "estacup_s10_signups", accountUid)),
+      getDoc(doc(db, "estacup_s10_signups", pilotUid))
+    ]);
+    if (!legacySnap.exists()) { showMsg("L'ancien profil n'existe plus.", "error"); return; }
+
+    const newProfile = newProfileSnap.exists() ? newProfileSnap.data() : {};
+    const newPriv = newPrivSnap.exists() ? newPrivSnap.data() : {};
+    const legacy = legacySnap.data();
+
+    const batch = writeBatch(db);
+    // 1. Le compte de connexion pointe désormais vers l'ancien profil
+    batch.set(doc(db, "authMap", accountUid), { pilotUid });
+    // 2. Email / date de naissance du nouveau membre -> données privées de l'ancien profil
+    const priv = {};
+    if (newPriv.email) priv.email = newPriv.email;
+    if (newPriv.dob) priv.dob = newPriv.dob;
+    if (Object.keys(priv).length) batch.set(doc(db, "users_private", pilotUid), priv, { merge: true });
+    // 3. On garde le rôle choisi si l'ancien profil n'en avait pas
+    if (!legacy.role && newProfile.role) batch.update(doc(db, "users", pilotUid), { role: newProfile.role });
+    // 4. Inscription ESTACUP S10 faite avant la validation : déplacée vers l'ancien profil
+    if (newSignupSnap.exists() && !legacySignupSnap.exists()) {
+      batch.set(doc(db, "estacup_s10_signups", pilotUid), { ...newSignupSnap.data(), uid: pilotUid });
+      batch.delete(doc(db, "estacup_s10_signups", accountUid));
+    }
+    // 5. Suppression du profil temporaire créé à l'inscription + de la demande
+    if (newProfileSnap.exists()) batch.delete(doc(db, "users", accountUid));
+    if (newPrivSnap.exists()) batch.delete(doc(db, "users_private", accountUid));
+    batch.delete(doc(db, "claimRequests", accountUid));
+    await batch.commit();
+
+    showMsg("✅ Compte rattaché à l'ancien profil.");
+    await loadAllUsers();
+  } catch (err) {
+    console.error("Erreur rattachement :", err);
+    showMsg("Erreur lors du rattachement.", "error");
   }
 }

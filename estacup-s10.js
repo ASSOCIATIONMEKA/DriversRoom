@@ -108,21 +108,19 @@ async function showPilotTooltipFor(uid, fallbackName, anchorEl) {
       const snap = await getDoc(doc(db, "users", uid));
       if (snap.exists()) {
         const d = snap.data() || {};
-        const dobRaw = firstDefined(d.dob, d.birthDate, d.birthday, d.dateNaissance, d.naissance);
-        const age = computeAgeFromDob(dobRaw);
+        // L'âge n'est plus affiché : la date de naissance est privée (users_private)
         const name = `${d.firstName ?? ""} ${d.lastName ?? ""}`.trim() || safeName;
-        const mRating = d.eloRating ?? 1000; 
+        const mRating = d.eloRating ?? 1000;
         const mSafety = d.licensePoints ?? 8;
-        info = { name, age, mRating, mSafety };
-      } else info = { name: safeName, age: null, mRating: null, mSafety: null };
+        info = { name, mRating, mSafety };
+      } else info = { name: safeName, mRating: null, mSafety: null };
       pilotInfoCache.set(uid, info);
-    } catch (e) { info = pilotInfoCache.get(uid) || { name: safeName, age: null, mRating: null, mSafety: null }; }
+    } catch (e) { info = pilotInfoCache.get(uid) || { name: safeName, mRating: null, mSafety: null }; }
   }
   if (pilotTooltipCurrentUid !== uid || pilotTooltipAnchor !== anchorEl) return;
-  const ageTxt = info.age != null ? `${info.age} ans` : "—";
   const mrTxt = info.mRating != null ? info.mRating : "—";
   const msTxt = info.mSafety != null ? info.mSafety : "—";
-  pilotTooltipEl.innerHTML = `<strong>${escapeHtml(info.name || safeName)}</strong><br><span class="muted-note">Âge : ${escapeHtml(String(ageTxt))}</span><br><span class="muted-note">M-Rating : ${escapeHtml(String(mrTxt))}</span><br><span class="muted-note">M-Safety : ${escapeHtml(String(msTxt))}</span>`;
+  pilotTooltipEl.innerHTML = `<strong>${escapeHtml(info.name || safeName)}</strong><br><span class="muted-note">M-Rating : ${escapeHtml(String(mrTxt))}</span><br><span class="muted-note">M-Safety : ${escapeHtml(String(msTxt))}</span>`;
   pilotTooltipEl.style.display = "block"; positionPilotTooltip(anchorEl);
 }
 function attachPilotHover(el, uid, fallbackName) {
@@ -380,7 +378,13 @@ onAuthStateChanged(auth, async (user) => {
     if ($("fullName")) $("fullName").textContent = `${data.firstName ?? ""} ${data.lastName ?? ""}`.trim() || "—";
     if ($("licenseId")) $("licenseId").textContent = data.licenseId || data.licenceId || "-";
     if ($("licenseClass")) $("licenseClass").textContent = data.licenseClass || "Rookie";
-    if ($("dob")) $("dob").textContent = formatDateFR(firstDefined(data.dob, data.birthDate, data.birthday, data.dateNaissance, data.naissance)) || "Non renseignée";
+    // Date de naissance : document privé users_private (ancien champ public en secours)
+    let myDob = firstDefined(data.dob, data.birthDate, data.birthday, data.dateNaissance, data.naissance);
+    try {
+      const privSnap = await getDoc(doc(db, "users_private", currentUid));
+      if (privSnap.exists() && privSnap.data().dob) myDob = privSnap.data().dob;
+    } catch (e) { console.warn("Données privées indisponibles :", e); }
+    if ($("dob")) $("dob").textContent = formatDateFR(myDob) || "Non renseignée";
     if ($("steamIdLine")) $("steamIdLine").textContent = data.steamID64 || data.steamId || "—";
 
     // ✅ ON RESTAURE LES APPELS DOM QUI FONCTIONNENT VRAIMENT SUR TA PAGE

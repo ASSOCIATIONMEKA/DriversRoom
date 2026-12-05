@@ -44,6 +44,16 @@ const normLower = s => stripAccents(s).toLowerCase().trim();
 const buildKey = (lastName, firstName) => `${normLower(lastName)} ${normLower(firstName)}`.trim();
 const escapeHtml = s => (s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
 const firstInt = str => { const m = String(str || "").match(/-?\d+/); return m ? parseInt(m[0], 10) : NaN; };
+
+// Données privées des membres (email, date de naissance) : collection users_private, lisible par les admins
+async function loadPrivateById() {
+  const map = new Map();
+  try {
+    const snap = await getDocs(collection(db, "users_private"));
+    snap.forEach(d => map.set(d.id, d.data() || {}));
+  } catch (e) { console.warn("users_private indisponible :", e); }
+  return map;
+}
 const DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1563937942009938020/C-F_miSFZr7bu61hCzhRGrGWcIy3tMKvuI48I0aEjgK6hY0FcPO-39S91pY2gHhO5wKL";
 
 // ID de ton rôle ESTACUP S10
@@ -1436,10 +1446,11 @@ function setupPilotsSection() {
 
   async function fetchPilots() {
     list.innerHTML = "<li>Chargement…</li>";
-    const snap = await getDocs(collection(db, "users"));
+    const [snap, privById] = await Promise.all([getDocs(collection(db, "users")), loadPrivateById()]);
     allPilots = [];
     list.innerHTML = "";
-    snap.forEach(d => { allPilots.push({ id: d.id, data: d.data() || {} }); });
+    // Fusion profil public + données privées (email, date de naissance) pour l'affichage admin
+    snap.forEach(d => { allPilots.push({ id: d.id, data: { ...(d.data() || {}), ...(privById.get(d.id) || {}) } }); });
     renderPilotList();
   }
 
@@ -1512,21 +1523,28 @@ function setupPilotsSection() {
     const prevSnap = await getDoc(ref);
     const prev = prevSnap.exists() ? prevSnap.data() : {};
 
+    // Profil public : on retire email / date de naissance (stockés dans users_private)
+    const { email: prevEmail, dob: prevDob, birthDate, birthday, dateNaissance, naissance, ...prevPublic } = prev;
     const payload = {
-      ...prev,
+      ...prevPublic,
       firstName: f_first.value.trim() || prev.firstName || "",
       lastName:  f_last.value.trim()  || prev.lastName  || "",
-      email:     f_email.value.trim() || prev.email     || "",
       licenceId: f_lid.value.trim()   || prev.licenceId || prev.licenseId || "",
       licenseId: f_lid.value.trim()   || prev.licenseId || prev.licenceId || "",
       licensePoints: Number(f_pts.value) || 0,
       licenseClass: f_cls.value || "Rookie"
     };
 
+    const privatePayload = {};
+    const emailStr = f_email.value.trim() || current.data.email || prevEmail || "";
+    if (emailStr) privatePayload.email = emailStr;
     const dobStr = f_dob.value.trim();
-    if (dobStr) payload.dob = dobStr;
+    if (dobStr) privatePayload.dob = dobStr;
 
     await setDoc(ref, payload);
+    if (Object.keys(privatePayload).length) {
+      await setDoc(doc(db, "users_private", current.id), privatePayload, { merge: true });
+    }
     showToast("✅ Pilote mis à jour.", "success");
     await fetchPilots();
     const again = allPilots.find(x => x.id === current.id);
@@ -2333,9 +2351,10 @@ async function loadEstacupSignups() {
   
   try {
     const snap = await getDocs(collection(db, "estacup_s10_signups"));
-    const usersSnap = await getDocs(collection(db, "users"));
-    const usersById = new Map(); 
-    usersSnap.forEach(u => usersById.set(u.id, u.data()));
+    const [usersSnap, privById] = await Promise.all([getDocs(collection(db, "users")), loadPrivateById()]);
+    const usersById = new Map();
+    // Fusion profil public + données privées (date de naissance pour l'âge)
+    usersSnap.forEach(u => usersById.set(u.id, { ...u.data(), ...(privById.get(u.id) || {}) }));
 
     const pending = [];
     const validatedTodo = []; 

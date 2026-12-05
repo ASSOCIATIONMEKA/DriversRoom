@@ -1,7 +1,7 @@
 // profile.js — Gestion du profil et des statistiques cumulées S9 + S10
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, updateDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // 🔧 Config Firebase
 const firebaseConfig = {
@@ -88,8 +88,12 @@ async function loadUserProfile() {
         $("profRole").value = userRole;
       }
 
-      // Gestion de la Date de Naissance
-      const dob = data.dob || data.birthDate || "";
+      // Gestion de la Date de Naissance (document privé users_private, ancien champ en secours)
+      let dob = data.dob || data.birthDate || "";
+      try {
+        const privSnap = await getDoc(doc(db, "users_private", profileUid));
+        if (privSnap.exists() && privSnap.data().dob) dob = privSnap.data().dob;
+      } catch (e) { console.warn("Données privées indisponibles :", e); }
       if ($("profDob")) {
         $("profDob").value = dob;
         if ($("profAge")) $("profAge").textContent = computeAge(dob);
@@ -166,8 +170,7 @@ $("profileForm")?.addEventListener("submit", async (e) => {
     const update = {
       firstName: $("profFirstName").value.trim(),
       lastName: $("profLastName").value.trim(),
-      steamId: $("profSteamId").value.trim(),
-      dob: $("profDob").value
+      steamId: $("profSteamId").value.trim()
     };
     // Le rôle n'est envoyé que s'il change vers un rôle libre (Staff / Streamer = admin uniquement)
     const newRole = $("profRole").value;
@@ -177,6 +180,9 @@ $("profileForm")?.addEventListener("submit", async (e) => {
     }
     await updateDoc(doc(db, "users", profileUid), update);
     if (update.role) currentRole = update.role;
+
+    // Date de naissance : uniquement dans le document privé
+    await setDoc(doc(db, "users_private", profileUid), { dob: $("profDob").value }, { merge: true });
     
     await calculatePilotStats();
     showMsg("Profil mis à jour !");
