@@ -32,42 +32,16 @@
   <script type="module" src="nav.js" defer></script>
 
   <header class="hero-section">
-    <h1>MEKA SimRacing</h1>
-    <p>La communauté de passionnés, des courses engagées et du fair-play !</p>
+    <p class="hero-eyebrow">ESTACUP · Saison 10 en cours</p>
+    <h1>La course,<br>version <span class="hero-accent">étudiante.</span></h1>
+    <p class="hero-lead">MEKA SimRacing : la communauté de passionnés de l'ESTACA, des courses engagées et du fair-play.</p>
+    <div class="hero-actions">
+      <a href="login.html" class="hero-btn">Rejoindre l'ESTACUP</a>
+      <a href="#next-race" class="hero-btn btn-ghost">Prochaine course</a>
+    </div>
   </header>
 
   <main class="portal-content">
-
-    <!-- ORIENTATION : 3 parcours selon le visiteur -->
-    <nav class="path-grid" aria-label="Que voulez-vous faire ?">
-      <div class="path-card is-race">
-        <div class="path-icon"><svg class="ico"><use href="#i-steering"></use></svg></div>
-        <h2>Je veux courir</h2>
-        <p>Rejoins la grille de l'ESTACUP : crée ton compte, puis inscris-toi à la saison depuis ta Driver's Room.</p>
-        <div class="path-links">
-          <a href="login.html" class="path-btn">Créer mon compte</a>
-          <a href="#competitions" class="path-link">Comment ça marche ?</a>
-        </div>
-      </div>
-      <div class="path-card is-follow">
-        <div class="path-icon"><svg class="ico"><use href="#i-trophy"></use></svg></div>
-        <h2>Je veux suivre</h2>
-        <p>Les résultats, le classement, la prochaine course et les courses en direct sur Twitch.</p>
-        <div class="path-links">
-          <a href="#next-race" class="path-btn" id="path-follow-btn">Résultats et prochaine course</a>
-          <a href="https://twitch.tv/asso_meka" target="_blank" rel="noopener noreferrer" class="path-link">Live Twitch <svg class="ico"><use href="#i-external"></use></svg></a>
-        </div>
-      </div>
-      <div class="path-card is-partner">
-        <div class="path-icon"><svg class="ico"><use href="#i-users"></use></svg></div>
-        <h2>Je suis une entreprise</h2>
-        <p>Soutenez des étudiants ingénieurs passionnés et gagnez en visibilité auprès de la communauté.</p>
-        <div class="path-links">
-          <a href="partenaires.html" class="path-btn">Nos partenaires</a>
-          <a href="contact.html" class="path-link">Nous contacter</a>
-        </div>
-      </div>
-    </nav>
 
     <!-- PROCHAINE COURSE (compte à rebours, rempli par le script en bas de page) -->
     <section class="countdown-banner next-race-top" id="next-race">
@@ -101,6 +75,37 @@
         <a href="https://twitch.tv/asso_meka" target="_blank" rel="noopener noreferrer" class="path-link">Suivre en direct sur Twitch <svg class="ico"><use href="#i-external"></use></svg></a>
       </div>
     </section>
+
+    <!-- ORIENTATION : 3 parcours selon le visiteur -->
+    <nav class="path-grid" aria-label="Que voulez-vous faire ?">
+      <div class="path-card is-race">
+        <div class="path-icon"><svg class="ico"><use href="#i-steering"></use></svg></div>
+        <h2>Je veux courir</h2>
+        <p>Rejoins la grille de l'ESTACUP : crée ton compte, puis inscris-toi à la saison depuis ta Driver's Room.</p>
+        <div class="path-links">
+          <a href="login.html" class="path-btn">Créer mon compte</a>
+          <a href="#competitions" class="path-link">Comment ça marche ?</a>
+        </div>
+      </div>
+      <div class="path-card is-follow">
+        <div class="path-icon"><svg class="ico"><use href="#i-trophy"></use></svg></div>
+        <h2>Je veux suivre</h2>
+        <p>Les résultats, le classement, la prochaine course et les courses en direct sur Twitch.</p>
+        <div class="path-links">
+          <a href="#next-race" class="path-btn" id="path-follow-btn">Résultats et prochaine course</a>
+          <a href="https://twitch.tv/asso_meka" target="_blank" rel="noopener noreferrer" class="path-link">Live Twitch <svg class="ico"><use href="#i-external"></use></svg></a>
+        </div>
+      </div>
+      <div class="path-card is-partner">
+        <div class="path-icon"><svg class="ico"><use href="#i-users"></use></svg></div>
+        <h2>Je suis une entreprise</h2>
+        <p>Soutenez des étudiants ingénieurs passionnés et gagnez en visibilité auprès de la communauté.</p>
+        <div class="path-links">
+          <a href="partenaires.html" class="path-btn">Nos partenaires</a>
+          <a href="contact.html" class="path-link">Nous contacter</a>
+        </div>
+      </div>
+    </nav>
 
     <!-- RÉSULTATS ESTACUP S10 : rempli par le script en bas de page (reste caché tant qu'aucune course n'est publiée) -->
     <section class="course-box results-box" id="s10-results" hidden>
