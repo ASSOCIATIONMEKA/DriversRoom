@@ -172,6 +172,9 @@ function renderBilan() {
       <div class="s9-tile"><b>${new Set(ALL_RACES.flatMap(x => x.race.rows.map(r => brandOf(r.car)))).size}</b><span>Marques engagées</span></div>
     </div>
 
+    <h3 class="s9-h">Règlement et format</h3>
+    <div class="s9-records">${formatHtml()}</div>
+
     <h3 class="s9-h">Records et faits marquants</h3>
     <div class="s9-records">${recordsHtml()}</div>
 
@@ -191,6 +194,23 @@ function renderBilan() {
 function topBy(list, val) {
   const max = Math.max(...list.map(val));
   return { max, who: list.filter(x => val(x) === max) };
+}
+
+// Règlement : résumé du règlement officiel ESTACUP Saison 9 (2025/2026).
+function formatHtml() {
+  const card = (label, value, text) => `
+    <article class="s9-record"><p class="s9-record-label">${label}</p><p class="s9-record-value" style="font-size:1.25rem">${value}</p>
+    <p class="s9-record-note">${text}</p></article>`;
+  return [
+    card("Voitures", "10 GT3 · BoP 100 % équitable", "Acura, Audi, BMW, Ferrari, Ford, Lamborghini, Lexus, McLaren, Mercedes et Porsche : même physique pour toutes, seuls le modèle 3D, le son et l'empattement changent."),
+    card("Calendrier", "Prologue + 6 manches", "Prologue au Mugello le 09/09/2025, hors championnat. Circuits des manches 3 et 5 choisis par le vote des pilotes à l'inscription."),
+    card("Format d'un meeting", "Qualif · Sprint · Principale", "Course Sprint de 20 min, grille inversée pour le top 10, sans arrêt. Course Principale de 40 min + 1 tour, arrêt obligatoire avec changement de pneus entre la 15e et la 25e minute. Formats raccourcis en cas de 2 splits."),
+    card("Splits", "2 splits dès 32 inscrits", "Préqualifications du jeudi au dimanche, seul en piste : la moyenne des 3 meilleurs tours répartit les pilotes entre split 1 et split 2."),
+    card("Barème", "Sprint 25 → 1 · Principale 50 → 1", "Split 2 : 6 → 1 en Sprint, 12 → 1 en Principale. Aucun bonus (ni pole, ni meilleur tour) et aucun point en cas d'abandon."),
+    card("Classement pilotes", "Pire manche retirée", "En fin de saison, le pire résultat (ou une absence) de chaque pilote est supprimé."),
+    card("Classement équipes", "3 pilotes · 2 qui comptent", "Sur chaque meeting, les 2 pilotes de l'équipe avec le meilleur résultat (Sprint + Principale) marquent."),
+    card("Licences", "Rookie · Challenger · Pro", "Licence affichée sur la plaque et le pare-soleil, avec 8 points M-Safety retirés selon les incidents. Pneu unique, carburant x3, dégâts à 25 %.")
+  ].join("");
 }
 
 function recordsHtml() {

@@ -72,6 +72,7 @@ function injectNavbar() {
             <div class="dropdown-content">
               <a href="estacup-s10.html">🟢 EstaCup S10</a>
               <a href="estacup-s9.html">⚪ EstaCup S9</a>
+              <a href="estacup-s8.html">⚪ EstaCup S8</a>
             </div>
           </div>
           
