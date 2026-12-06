@@ -420,6 +420,7 @@ ul li:hover::before{transform:scaleY(1)}
 .banner-items { display: flex; align-items: center; flex-shrink: 0; }
 .banner-items span { display: flex; align-items: center; gap: 12px; margin: 0 40px; color: var(--text-secondary); font-weight: 600; font-size: 0.9rem; white-space: nowrap; }
 .banner-items img { height: 24px; width: auto; filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.1)); }
+.banner-items img.banner-wide { height: 26px; }
 @keyframes scrollBanner { 0% { transform: translateX(0); } 100% { transform: translateX(-25%); } }
 
 /* =======================================================================
@@ -688,23 +689,23 @@ div:has(> #adminViewToggle),
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px;
   border-bottom: 2px solid rgba(56, 189, 248, 0.2); padding-bottom: 1rem; margin-bottom: 1.5rem;
 }
-.page-home .duo-header h2 { color: #38bdf8; margin: 0; border: none; padding: 0; text-align: left; }
+.page-home .duo-header h2, .page-partners .duo-header h2, .page-esport .duo-header h2 { color: #38bdf8; margin: 0; border: none; padding: 0; text-align: left; }
 .duo-logos { display: flex; gap: 15px; align-items: center; background: rgba(255, 255, 255, 0.05); padding: 10px 15px; border-radius: 8px; }
 .duo-logos img { height: 30px; }
 .duo-logos .duo-x { color: var(--text-secondary); font-weight: bold; }
 .duo-logos strong { color: #fff; font-size: 1.2rem; letter-spacing: 1px; }
 .duo-logos .logo-fallback { color: #fff; font-size: 1.1rem; }
 
-.page-home .course-box .lead-text { font-size: 1.15rem; color: var(--text-primary); font-weight: 600; margin-bottom: 2rem; }
+.page-home .course-box .lead-text, .page-partners .course-box .lead-text, .page-esport .course-box .lead-text { font-size: 1.15rem; color: var(--text-primary); font-weight: 600; margin-bottom: 2rem; }
 
 .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
 .feature-card { padding: 1.5rem; border-radius: 8px; border: 1px solid; }
 .feature-card.is-pink { background: rgba(236, 72, 153, 0.1); border-color: rgba(236, 72, 153, 0.3); }
 .feature-card.is-ice  { background: rgba(56, 189, 248, 0.1); border-color: rgba(56, 189, 248, 0.3); }
-.page-home .feature-card h3 { margin-top: 0; font-size: 1.25rem; display: flex; align-items: center; gap: 8px; }
-.page-home .feature-card.is-pink h3 { color: #ec4899; }
-.page-home .feature-card.is-ice h3  { color: #38bdf8; }
-.page-home .feature-card p { font-size: 0.95rem; margin: 0; }
+.page-home .feature-card h3, .page-partners .feature-card h3, .page-esport .feature-card h3 { margin-top: 0; font-size: 1.25rem; display: flex; align-items: center; gap: 8px; }
+.page-home .feature-card.is-pink h3, .page-partners .feature-card.is-pink h3, .page-esport .feature-card.is-pink h3 { color: #ec4899; }
+.page-home .feature-card.is-ice h3, .page-partners .feature-card.is-ice h3, .page-esport .feature-card.is-ice h3 { color: #38bdf8; }
+.page-home .feature-card p, .page-partners .feature-card p, .page-esport .feature-card p { font-size: 0.95rem; margin: 0; }
 
 .recruit-box {
   background: rgba(2, 6, 23, 0.6); padding: 1.5rem; border-radius: 8px; border: 1px dashed rgba(16, 185, 129, 0.5);
@@ -713,7 +714,7 @@ div:has(> #adminViewToggle),
 .recruit-icon { font-size: 3rem; line-height: 1; }
 .recruit-text { flex: 1; min-width: 250px; }
 .recruit-text h4 { color: #10b981; margin: 0 0 8px; font-size: 1.15rem; }
-.page-home .recruit-text p { margin: 0; font-size: 0.95rem; line-height: 1.5; }
+.page-home .recruit-text p, .page-partners .recruit-text p, .page-esport .recruit-text p { margin: 0; font-size: 0.95rem; line-height: 1.5; }
 
 /* Chiffres clés */
 .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1.5rem; margin: 2rem 0; }
@@ -883,6 +884,7 @@ div:has(> #adminViewToggle),
 .partner-logo-container img { max-height: 100%; max-width: 180px; object-fit: contain; }
 .partner-name { font-size: 1.4rem; font-weight: 800; color: #fff; margin-bottom: 0.75rem; letter-spacing: 0.5px; }
 .partner-desc { font-size: 1rem; color: var(--text-muted); line-height: 1.5; }
+.partner-card-wide { grid-column: 1 / -1; }
 
 /* =======================================================================
    CONTACT (contact.html)
@@ -1494,7 +1496,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent-primary);
 .feature-card { border-radius: 16px; }
 .feature-card.is-pink { background: rgba(255, 176, 32, 0.08); border-color: rgba(255, 176, 32, 0.35); }
 .feature-card.is-ice  { background: rgba(91, 92, 240, 0.1); border-color: rgba(154, 155, 255, 0.35); }
-.page-home .feature-card.is-pink h3 { color: var(--accent-highlight); }
+.page-home .feature-card.is-pink h3, .page-partners .feature-card.is-pink h3, .page-esport .feature-card.is-pink h3 { color: var(--accent-highlight); }
 .page-home .feature-card.is-ice h3 { color: var(--accent-light); }
 .page-home .duo-header h2, .page-home .duo-header h2 .ico { color: var(--text-primary); }
 .duo-header { border-bottom-color: var(--border-primary); }
