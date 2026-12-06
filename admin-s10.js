@@ -18,6 +18,7 @@ import {
   deleteField
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { recomputeS10MRating } from "./mrating.js";
+import { computeCoursePoints } from "./points.js";
 
 /* ---------------- Firebase ---------------- */
 const firebaseConfig = {
@@ -749,8 +750,9 @@ async function saveImportedResults() {
         totalMs: r.adjTotalMs, 
         penaltyMs: r.basePenaltyMs + (r.editPenaltyMs || 0), // Prends en compte les modifs
         laps: r.laps, 
-        points: finalPoints, 
-        hasPole: hasPole, 
+        points: finalPoints,
+        pointsManual: Number.isFinite(r._pointsManual), // saisie à la main => gardée telle quelle
+        hasPole: hasPole,
         status: "OK" 
       });
     }
@@ -759,7 +761,7 @@ async function saveImportedResults() {
     const displayName = `${baseName} • ${race.label}`;
 
     for (const p of withUid) {
-      await setDoc(doc(db, "users", p.uid, "raceHistory_s10", raceId), { name: displayName, date: raceDate, position: p.position, team: p.team || null, car: p.car || null, bestLapMs: p.bestLapMs, totalMs: p.totalMs, penaltyMs: p.penaltyMs, laps: p.laps, status: "OK", points: p.points, hasPole: p.hasPole, track: ImportState.circuit || null, split: 1, isSprint: race.key.includes("sprint"), estacup: true });
+      await setDoc(doc(db, "users", p.uid, "raceHistory_s10", raceId), { name: displayName, date: raceDate, position: p.position, team: p.team || null, car: p.car || null, bestLapMs: p.bestLapMs, totalMs: p.totalMs, penaltyMs: p.penaltyMs, laps: p.laps, status: "OK", points: p.points, pointsManual: p.pointsManual, hasPole: p.hasPole, track: ImportState.circuit || null, split: 1, isSprint: race.key.includes("sprint"), estacup: true });
     }
 
     // AJOUT : isPublished: false pour cacher la course par défaut
@@ -941,13 +943,21 @@ function renderCourseEditTable(course, container) {
       editPenaltyMs: 0,
       laps: p.laps,
       position: p.position,
-      points: p.points
+      points: p.points,
+      pointsManual: p.pointsManual === true,
+      hasPole: p.hasPole === true
     };
   });
 
   // Fonction interne qui redessine le tableau (pratique quand on change une pénalité)
   function draw() {
     recomputePositions(rows);
+    // Points automatiques (même calcul que le site : barème + meilleur tour + pole)
+    const autoPts = computeCoursePoints({
+      name: course.name, isSprint: course.isSprint,
+      participants: rows.map(r => ({ uid: r._uid, position: r.position, bestLapMs: r.bestLapMs, hasPole: r.hasPole, car: r.carBrand }))
+    });
+    rows.forEach(r => { if (!r.pointsManual) r.points = autoPts.get(r._uid)?.total ?? 0; });
 
     let html = `<div style="overflow-x:auto;"><table class="race-table" style="width: 100%; min-width: 800px;">
       <thead><tr>
@@ -972,7 +982,8 @@ function renderCourseEditTable(course, container) {
           <td style="font-weight: bold; color: var(--accent-primary); font-size: 1.1rem;">${r.position}</td>
           <td style="font-weight: 700;">${escapeHtml(r.firstName)} ${escapeHtml(r.lastName)}</td>
           <td style="vertical-align: middle;">
-            <input class="edit-points-input" data-idx="${idx}" type="number" style="width:70px; text-align:center; margin-bottom: 0; padding: 0.5rem; background: #020617; border: 1px solid #334155; color: #fff; border-radius: 6px;" value="${r.points}">
+            <input class="edit-points-input" data-idx="${idx}" type="number" title="${r.pointsManual ? 'Valeur manuelle : videz le champ pour revenir au calcul automatique' : 'Calcul automatique'}" style="width:70px; text-align:center; margin-bottom: 0; padding: 0.5rem; background: #020617; border: 1px solid ${r.pointsManual ? '#f59e0b' : '#334155'}; color: #fff; border-radius: 6px;" value="${r.points}">
+            <div style="font-size:0.7rem; color:${r.pointsManual ? '#f59e0b' : '#64748b'}; margin-top:3px;">${r.pointsManual ? 'manuel' : 'auto'}</div>
           </td>
           <td>${formatMs(r.bestLapMs)}</td>
           <td>${g}</td>
@@ -987,7 +998,7 @@ function renderCourseEditTable(course, container) {
     
     html += `</table></div>
     <div style="margin-top: 15px; text-align: right; display: flex; justify-content: space-between; align-items: center;">
-      <span style="font-size: 0.85rem; color: #94a3b8;">⚠️ Modifier les pénalités mettra à jour l'ordre d'arrivée en temps réel. Ajustez manuellement les points si le classement change !</span>
+      <span style="font-size: 0.85rem; color: #94a3b8;">Les pénalités recalculent l'ordre d'arrivée et les points (barème + meilleur tour + pole). Taper un nombre de points le rend « manuel » ; videz le champ pour revenir au calcul auto.</span>
       <button class="btn-validate save-course-edits" style="padding: 10px 20px;">💾 Sauvegarder les modifications</button>
     </div>`;
     
@@ -1007,7 +1018,14 @@ function renderCourseEditTable(course, container) {
     container.querySelectorAll('.edit-points-input').forEach(inp => {
       inp.addEventListener('change', (e) => {
         const idx = parseInt(e.target.dataset.idx, 10);
-        rows[idx].points = parseInt(e.target.value, 10) || 0;
+        const raw = e.target.value.trim();
+        if (raw === "") {
+          rows[idx].pointsManual = false; // retour au calcul automatique
+        } else {
+          rows[idx].pointsManual = true;
+          rows[idx].points = parseInt(raw, 10) || 0;
+        }
+        draw();
       });
     });
 
@@ -1025,7 +1043,8 @@ function renderCourseEditTable(course, container) {
             ...orig,
             position: r.position,
             penaltyMs: r.basePenaltyMs,
-            points: r.points
+            points: r.points,
+            pointsManual: r.pointsManual === true
           };
         });
 
@@ -1040,7 +1059,8 @@ function renderCourseEditTable(course, container) {
             await updateDoc(doc(db, "users", p.uid, "raceHistory_s10", course.id), {
               position: p.position,
               penaltyMs: p.penaltyMs,
-              points: p.points
+              points: p.points,
+              pointsManual: p.pointsManual
             });
           }
         }

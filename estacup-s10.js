@@ -4,6 +4,7 @@ import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/
 import {
   getFirestore, doc, getDoc, collection, getDocs, query, where, updateDoc, addDoc, setDoc, onSnapshot, writeBatch
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { computeCoursePoints, cleanParticipants } from "./points.js";
 
 /* ======================== Firebase ======================== */
 const firebaseConfig = {
@@ -512,19 +513,8 @@ async function renderRaceClassification(raceId, container, raceMeta) {
     }
     
     const data = raceDoc.data();
-    let rawParticipants = data.participants || [];
-    
-    const uniqueParticipants = new Map();
-    rawParticipants.forEach(p => {
-        if (!p.uid) return;
-        const carName = (p.car || "").toLowerCase();
-        if (carName.includes("mercedes amg gt black series sc")) return;
-        if (!uniqueParticipants.has(p.uid) || p.position < uniqueParticipants.get(p.uid).position) {
-            uniqueParticipants.set(p.uid, p);
-        }
-    });
-    let participants = Array.from(uniqueParticipants.values());
-    participants.sort((a, b) => (a.position || 99) - (b.position || 99));
+    const participants = cleanParticipants(data.participants);
+    const pointsMap = computeCoursePoints(data);
 
     const leader = participants.find(p => p.position === 1) || participants[0];
     let bestLapValue = Infinity;
@@ -566,26 +556,16 @@ async function renderRaceClassification(raceId, container, raceMeta) {
       const bestLapStyle = isBestLap ? "color: #a855f7; font-weight: bold;" : "";
       const gapText = p.position === 1 ? "Leader" : computeGapLeaderText(p, leader);
 
-      const ptsSprint = [20, 17, 15, 13, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 1, 1, 1, 1, 1];
-      const ptsMain = [35, 30, 27, 24, 22, 20, 18, 16, 14, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2];
-      let basePoints = isSprint ? (p.position <= 20 ? ptsSprint[p.position - 1] : 0) : (p.position <= 20 ? ptsMain[p.position - 1] : 1);
-
-      const expectedIfCorrect = basePoints + (isBestLap ? 1 : 0);
-      
-      // LECTURE STRICTE DE LA POLE EN BASE DE DONNÉES
-      let hasPole = p.hasPole === true;
-
-      let bonusTags = "";
-      if (isBestLap) bonusTags += `<span style="color: #a855f7; font-weight: bold; font-size: 0.9em; margin-left: 4px;" title="Meilleur tour en course">+1</span>`;
-      if (hasPole) bonusTags += `<span style="color: #a855f7; font-weight: bold; font-size: 0.9em; margin-left: 4px;" title="Pole Position Q2">+2</span>`;
-
+      // Points : calcul commun (points.js) => identique au classement
+      const pts = pointsMap.get(p.uid) || { base: 0, bestLap: false, pole: false, total: 0, manual: false };
       let displayPoints = "";
-      const isStandardScore = (p.points === expectedIfCorrect) || (p.points === expectedIfCorrect + 2);
-
-      if (isStandardScore || p.points === undefined || p.points === null) {
-          displayPoints = `${basePoints}${bonusTags}`;
+      if (pts.manual) {
+          displayPoints = `<span title="Points ajustés par la direction de course">${pts.total}*</span>`;
       } else {
-          displayPoints = `${p.points}${bonusTags}`;
+          let bonusTags = "";
+          if (pts.bestLap) bonusTags += `<span style="color: #a855f7; font-weight: bold; font-size: 0.9em; margin-left: 4px;" title="Meilleur tour en course">+1</span>`;
+          if (pts.pole) bonusTags += `<span style="color: #a855f7; font-weight: bold; font-size: 0.9em; margin-left: 4px;" title="Pole Position Q2">+2</span>`;
+          displayPoints = bonusTags ? `<span title="Total : ${pts.total} pts">${pts.base}${bonusTags}</span>` : `${pts.base}`;
       }
 
       let displayCar = p.car || "—";
@@ -711,13 +691,30 @@ async function loadAdvancedMRatingAndSafety(uid, currentElo, currentSafety) {
      else $("safetyStatusLine").innerHTML = `<span style="color:#ef4444">Critique</span>`;
    }
 
-   // 2. Construction de l'historique visuel (Simplifié : Base S10 -> Actuel)
+   // 2. Historique visuel
    const labels = ["Début S10", "Actuel"];
-   const eloData = [1000, safeElo];
    const safetyData = [8, safeSafety];
 
+   // M-Rating : évolution course par course (champs écrits par le recalcul admin, voir mrating.js)
+   let eloLabels = labels;
+   let eloData = [safeElo, safeElo];
+   try {
+     const hSnap = await getDocs(collection(db, "users", uid, "raceHistory_s10"));
+     const races = [];
+     hSnap.forEach(d => { const r = d.data(); if (typeof r.ratingAfter === "number") races.push({ id: d.id, ...r }); });
+     const ts = v => v?.toDate ? v.toDate().getTime() : (v?.seconds ? v.seconds * 1000 : new Date(v).getTime() || 0);
+     races.sort((a, b) => (ts(a.date) - ts(b.date)) || String(a.id).localeCompare(String(b.id)));
+     if (races.length) {
+       eloLabels = ["Début S10", ...races.map(r => {
+         const round = String(r.name || "").match(/Round\s*([^•]+)/i)?.[1]?.trim();
+         return `${round ? "R" + round : "Course"} ${r.isSprint ? "Sprint" : "Principale"}`;
+       })];
+       eloData = [races[0].ratingBefore ?? races[0].ratingAfter, ...races.map(r => r.ratingAfter)];
+     }
+   } catch (e) { console.warn("Historique M-Rating indisponible", e); }
+
    if (typeof Chart !== 'undefined') {
-     renderChart("chartMRating", "M-Rating", labels, eloData, "#38bdf8", "rgba(56, 189, 248, 0.15)");
+     renderChart("chartMRating", "M-Rating", eloLabels, eloData, "#38bdf8", "rgba(56, 189, 248, 0.15)");
      renderChart("chartMSafety", "M-Safety", labels, safetyData, "#34d399", "rgba(52, 211, 153, 0.15)");
    }
 }
@@ -917,6 +914,24 @@ async function refreshTeamDashboard() {
   const teammates = [];
   let totalTeamPoints = 0;
 
+  // Points calculés depuis les courses PUBLIÉES, avec le même calcul que le
+  // classement pilotes (points.js) : prologue exclu, brouillons ignorés.
+  const seasonPoints = new Map(), seasonWins = new Map(), seasonPodiums = new Map();
+  const coursesSnap = await getDocs(query(collection(db, "courses"), where("estacup", "==", true)));
+  coursesSnap.forEach(cd => {
+    const c = cd.data();
+    if (c.isPublished === false) return;
+    const raceDate = toDate(c.date) || new Date(0);
+    if (raceDate.getTime() < new Date("2026-08-01").getTime()) return;
+    const isPrologue = String(c.name || "").toLowerCase().includes("prologue");
+    computeCoursePoints(c).forEach((pts, uid) => {
+      const pos = Number(pts.participant.position) || 999;
+      if (pos === 1) seasonWins.set(uid, (seasonWins.get(uid) || 0) + 1);
+      if (pos <= 3) seasonPodiums.set(uid, (seasonPodiums.get(uid) || 0) + 1);
+      if (!isPrologue) seasonPoints.set(uid, (seasonPoints.get(uid) || 0) + pts.total);
+    });
+  });
+
   for (const d of teamSnap.docs) {
     const data = d.data();
     const uid = d.id;
@@ -924,18 +939,9 @@ async function refreshTeamDashboard() {
     const userSnap = await getDoc(doc(db, "users", uid));
     const userData = userSnap.exists() ? userSnap.data() : {};
 
-    const historySnap = await getDocs(collection(db, "users", uid, "raceHistory_s10"));
-    let pilotPoints = 0;
-    let pilotWins = 0;
-    let pilotPodiums = 0;
-
-    historySnap.forEach(h => {
-      const hData = h.data();
-      pilotPoints += (hData.points || 0);
-      const pos = Number(hData.position) || 999;
-      if (pos === 1) pilotWins++;
-      if (pos >= 1 && pos <= 3) pilotPodiums++;
-    });
+    const pilotPoints = seasonPoints.get(uid) || 0;
+    const pilotWins = seasonWins.get(uid) || 0;
+    const pilotPodiums = seasonPodiums.get(uid) || 0;
 
     totalTeamPoints += pilotPoints;
 
@@ -2690,65 +2696,10 @@ async function loadEstacupPilotStandings() {
     const standardRounds = ["Manche 1", "Manche 2", "Manche 3", "Manche 4", "Manche 5", "Manche 6"];
 
     races.forEach(r => {
-      const raceNameStr = (r.name || "").toLowerCase();
-      let isSprint = r.isSprint === true || raceNameStr.includes("sprint");
-      if (raceNameStr.includes("principale") || raceNameStr.includes("main")) {
-          isSprint = false;
-      }
-
-      // DÉ-DOUBLONNEUR ET FILTRE SAFETY CAR
-      const uniqueParticipants = new Map();
-      if (Array.isArray(r.participants)) {
-        r.participants.forEach(p => {
-          if (!p.uid) return;
-          const carName = (p.car || "").toLowerCase();
-          if (carName.includes("mercedes amg gt black series sc")) return;
-          
-          if (!uniqueParticipants.has(p.uid) || p.position < uniqueParticipants.get(p.uid).position) {
-            uniqueParticipants.set(p.uid, p);
-          }
-        });
-      }
-      const cleanParticipants = Array.from(uniqueParticipants.values());
-
-      let bestLapValue = Infinity;
-      cleanParticipants.forEach(p => {
-        if (p.bestLapMs && p.bestLapMs > 0 && p.bestLapMs < bestLapValue) {
-          bestLapValue = p.bestLapMs;
-        }
-      });
-
-      const ptsSprint = [20, 17, 15, 13, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 1, 1, 1, 1, 1];
-      const ptsMain = [35, 30, 27, 24, 22, 20, 18, 16, 14, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2];
-
-      cleanParticipants.forEach(p => {
-        if (pilots.has(p.uid)) {
-          const pilot = pilots.get(p.uid);
-          
-          const isBestLap = p.bestLapMs === bestLapValue && bestLapValue !== Infinity;
-          let basePoints = 0;
-          if (isSprint) {
-            basePoints = p.position <= 20 ? ptsSprint[p.position - 1] : 0;
-          } else {
-            basePoints = p.position <= 20 ? ptsMain[p.position - 1] : 1;
-          }
-
-          const expectedIfCorrect = basePoints + (isBestLap ? 1 : 0);
-          
-          // LECTURE DE LA POLE STRICTE
-          let hasPole = p.hasPole === true;
-
-          let finalPoints = 0;
-          const isStandardScore = (p.points === expectedIfCorrect) || (p.points === expectedIfCorrect + 2);
-
-          if (isStandardScore || p.points === undefined || p.points === null) {
-              finalPoints = basePoints + (isBestLap ? 1 : 0) + (hasPole ? 2 : 0);
-          } else {
-              finalPoints = Number(p.points) || 0; 
-          }
-
-          pilot.scores[r.cleanRound] = (pilot.scores[r.cleanRound] || 0) + finalPoints;
-        }
+      // Calcul commun (points.js) : barème + meilleur tour + pole, ou valeur manuelle admin
+      computeCoursePoints(r).forEach((pts, uid) => {
+        const pilot = pilots.get(uid);
+        if (pilot) pilot.scores[r.cleanRound] = (pilot.scores[r.cleanRound] || 0) + pts.total;
       });
     });
 
@@ -2928,56 +2879,9 @@ async function loadEstacupTeamStandings() {
          roundsSet.add(rName);
          if (!roundResults[rName]) roundResults[rName] = {};
 
-         let isSprint = c.isSprint === true || nameLow.includes("sprint");
-         if (nameLow.includes("principale") || nameLow.includes("main")) {
-             isSprint = false;
-         }
-
-         const uniqueParticipants = new Map();
-         if (Array.isArray(c.participants)) {
-           c.participants.forEach(p => {
-             if (!p.uid) return;
-             const carName = (p.car || "").toLowerCase();
-             if (carName.includes("mercedes amg gt black series sc")) return;
-             
-             if (!uniqueParticipants.has(p.uid) || p.position < uniqueParticipants.get(p.uid).position) {
-               uniqueParticipants.set(p.uid, p);
-             }
-           });
-         }
-         const cleanParticipants = Array.from(uniqueParticipants.values());
-
-         let bestLapValue = Infinity;
-         cleanParticipants.forEach(p => {
-           if (p.bestLapMs && p.bestLapMs > 0 && p.bestLapMs < bestLapValue) {
-             bestLapValue = p.bestLapMs;
-           }
-         });
-
-         cleanParticipants.forEach(p => {
-             const isBestLap = p.bestLapMs === bestLapValue && bestLapValue !== Infinity;
-             let basePoints = 0;
-             if (isSprint) {
-               basePoints = p.position <= 20 ? ptsSprint[p.position - 1] : 0;
-             } else {
-               basePoints = p.position <= 20 ? ptsMain[p.position - 1] : 1;
-             }
-
-             const expectedIfCorrect = basePoints + (isBestLap ? 1 : 0);
-             
-             // LECTURE DE LA POLE STRICTE
-             let hasPole = p.hasPole === true;
-
-             let finalPoints = 0;
-             const isStandardScore = (p.points === expectedIfCorrect) || (p.points === expectedIfCorrect + 2);
-
-             if (isStandardScore || p.points === undefined || p.points === null) {
-                 finalPoints = basePoints + (isBestLap ? 1 : 0) + (hasPole ? 2 : 0);
-             } else {
-                 finalPoints = Number(p.points) || 0; 
-             }
-
-             roundResults[rName][p.uid] = (roundResults[rName][p.uid] || 0) + finalPoints;
+         // Calcul commun (points.js) => mêmes points que le classement pilotes
+         computeCoursePoints(c).forEach((pts, uid) => {
+             roundResults[rName][uid] = (roundResults[rName][uid] || 0) + pts.total;
          });
       }
     });
