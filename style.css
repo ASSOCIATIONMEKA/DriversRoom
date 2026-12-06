@@ -1527,3 +1527,17 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent-primary);
 /* ---------- Infobulles du lexique ---------- */
 button.term-info { background: none; }
 button.term-info:hover { filter: none; box-shadow: none; transform: none; background: rgba(154, 155, 255, 0.18); }
+
+/* ---------- Échelle et largeur sur ordinateur ----------
+   Texte un peu plus petit sur ordinateur (le téléphone garde 16px)
+   et pages plus larges pour mieux utiliser les grands écrans. */
+:root { --page-max: 1440px; }
+@media (min-width: 901px) { html { font-size: 14px; } }
+@media (min-width: 1700px) { :root { --page-max: 1600px; } }
+.container { max-width: var(--page-max); }
+.portal-content, .page-esport .portal-content { max-width: var(--page-max); }
+.page-home .hero-section { max-width: var(--page-max); padding-top: 4rem; padding-bottom: 3rem; }
+.footer-inner, .site-footer .footer-copy { max-width: var(--page-max); }
+.page-home .hero-section h1 { font-size: 5.6rem; }
+.page-home .hero-section .hero-eyebrow { font-size: 0.85rem; margin: 0 0 1.4rem; }
+@media (max-width: 1150px) { .page-home .hero-section h1 { font-size: 4.4rem; } }
