@@ -931,6 +931,7 @@ async function refreshTeamDashboard() {
       if (!isPrologue) seasonPoints.set(uid, (seasonPoints.get(uid) || 0) + pts.total);
     });
   });
+  const roundResults = s10RoundResults(coursesSnap);
 
   for (const d of teamSnap.docs) {
     const data = d.data();
@@ -946,6 +947,7 @@ async function refreshTeamDashboard() {
     totalTeamPoints += pilotPoints;
 
     teammates.push({
+      validated: data.isValidated === true,
       uid,
       name: `${data.firstName} ${data.lastName}`,
       number: data.raceNumber,
@@ -963,6 +965,25 @@ async function refreshTeamDashboard() {
 
   teammates.sort((a, b) => b.points - a.points);
 
+  // Score officiel du championnat équipes (même calcul que l'onglet Classement équipes) :
+  // à chaque manche, seuls les 2 meilleurs pilotes (inscriptions validées) de l'équipe marquent.
+  const teamScores = targetTeams.map(teamName => {
+    const uids = teammates.filter(t => t.teamName === teamName && t.validated).map(t => t.uid);
+    return { teamName, ...s10TeamScore(uids, roundResults) };
+  });
+  teamScores.forEach(ts => ts.counted.forEach((pts, uid) => {
+    const mate = teammates.find(t => t.uid === uid);
+    if (mate) mate.countedPoints = pts;
+  }));
+  teammates.forEach(t => {
+    t.countedPoints = t.countedPoints || 0;
+    t.droppedPoints = Math.max(0, t.points - t.countedPoints);
+  });
+  const myTeamScore = teamScores.find(ts => ts.teamName === myTeam)?.total || 0;
+  const myMates = teammates.filter(t => t.teamName === myTeam);
+  const myPilotsTotal = myMates.reduce((s, t) => s + t.points, 0);
+  const totalDropped = myMates.reduce((s, t) => s + t.droppedPoints, 0);
+
   // --- Construction HTML ---
   const hasSisters = sisterTeams.length > 0;
   const titleDisplay = window.teamViewState.showGlobal && hasSisters ? `Structure Globale (${myTeam} & co.)` : myTeam;
@@ -974,8 +995,18 @@ async function refreshTeamDashboard() {
         <h4 style="font-size: 2.2rem; color: #fde68a; text-transform: uppercase; letter-spacing: 2px; margin-top: 0; margin-bottom: 0.5rem; text-shadow: 0 0 15px rgba(245, 158, 11, 0.3);">
           ${escapeHtml(titleDisplay)}
         </h4>
-        <p style="color: #94a3b8; font-size: 1.1rem; margin-bottom: 1rem;">Total cumulé : <strong style="color: #38bdf8; font-size: 1.3rem;">${totalTeamPoints} pts</strong></p>
-        
+        <p style="color: #94a3b8; font-size: 1.1rem; margin-bottom: 0.4rem;">Score championnat équipes : <strong style="color: #38bdf8; font-size: 1.3rem;">${myTeamScore} pts</strong></p>
+        ${teamScores.length > 1 ? `<p style="color: #94a3b8; font-size: 0.9rem; margin: 0 0 0.4rem;">${teamScores.filter(ts => ts.teamName !== myTeam).map(ts => `🤝 ${escapeHtml(ts.teamName)} : <strong style="color: #fde68a;">${ts.total} pts</strong>`).join(" · ")}</p>` : ''}
+        ${totalDropped > 0 ? `
+          <details style="margin-bottom: 1rem; font-size: 0.85rem; color: #94a3b8; max-width: 520px;">
+            <summary style="cursor: pointer; color: #cbd5e1;">Pourquoi des points sont « retirés » ? (${totalDropped} pts au total)</summary>
+            <p style="margin: 0.5rem 0 0;">
+              Au championnat équipes, <strong>seuls les 2 meilleurs pilotes de l'équipe marquent à chaque manche</strong> (Sprint + Principale additionnées).
+              Le 3<sup>e</sup> pilote de la manche garde ses points au classement pilotes, mais ils ne comptent pas pour l'équipe.
+              Ce n'est pas forcément le même pilote à chaque manche. Les points des pilotes de ${escapeHtml(myTeam)} cumulés font ${myPilotsTotal} pts, dont ${myTeamScore} comptés pour l'équipe.
+            </p>
+          </details>` : `<p style="font-size: 0.8rem; color: #64748b; margin: 0 0 1rem;">À chaque manche, seuls les 2 meilleurs pilotes de l'équipe marquent pour le championnat équipes.</p>`}
+
         ${hasSisters ? `
           <div class="joker-toggle" style="display: inline-flex; margin-bottom: 0;">
             <label for="toggleGlobalStruct">
@@ -1043,7 +1074,12 @@ async function refreshTeamDashboard() {
             <div style="font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; margin-top: 2px;">M-Safety</div>
           </div>
         </div>
-        
+
+        <div style="font-size: 0.82rem; color: #94a3b8; text-align: center; margin-bottom: 0.8rem;">
+          Pour l'équipe : <strong style="color: #38bdf8;">${t.countedPoints} pts</strong>
+          ${t.droppedPoints > 0 ? ` · <span style="color: #f87171;" title="Manches où ce pilote n'était pas dans les 2 meilleurs de l'équipe">${t.droppedPoints} pts retirés</span>` : ''}
+        </div>
+
         <div style="display: flex; justify-content: space-around; font-size: 0.95rem; color: #cbd5e1; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 12px;">
           <span title="Victoires">🏆 ${t.wins}</span>
           <span title="Podiums">🍾 ${t.podiums}</span>
@@ -2826,6 +2862,58 @@ async function loadEstacupPilotStandings() {
 window.loadEstacupPilotStandings = loadEstacupPilotStandings;
 
 /* ======================== CLASSEMENT ÉQUIPES ======================== */
+// Règle commune au classement équipes et à l'onglet « Mon équipe » :
+// à chaque manche (Sprint + Principale), seuls les 2 meilleurs pilotes de l'équipe marquent.
+const S10_TEAM_ROUNDS = ["Manche 1", "Manche 2", "Manche 3", "Manche 4", "Manche 5", "Manche 6"];
+const S10_TEAM_COUNTED = 2;
+
+// Manche d'une course S10 publiée (null : prologue, brouillon ou hors saison)
+function s10RoundName(c) {
+  if (c.isPublished === false) return null;
+  const raceDate = c.date?.seconds ? new Date(c.date.seconds * 1000) : (c.date?.toDate ? c.date.toDate() : new Date(c.date || 0));
+  if (raceDate.getTime() < new Date("2026-08-01").getTime()) return null;
+  const nameLow = (c.name || "").toLowerCase();
+  if (nameLow.includes("prologue")) return null;
+  for (let i = 1; i <= 6; i++) {
+    if (nameLow.includes(`manche ${i}`) || nameLow.includes(`round ${i}`)) return `Manche ${i}`;
+  }
+  return c.round || "Inconnu";
+}
+
+// roundResults[manche][uid] = points du pilote sur la manche
+function s10RoundResults(coursesSnap) {
+  const roundResults = {};
+  coursesSnap.forEach(d => {
+    const c = d.data();
+    const rName = s10RoundName(c);
+    if (!rName) return;
+    if (!roundResults[rName]) roundResults[rName] = {};
+    computeCoursePoints(c).forEach((pts, uid) => {
+      roundResults[rName][uid] = (roundResults[rName][uid] || 0) + pts.total;
+    });
+  });
+  return roundResults;
+}
+
+// Score d'une équipe : points par manche + points de chaque pilote réellement comptés
+function s10TeamScore(pilotUids, roundResults) {
+  const scores = {};
+  const counted = new Map();
+  let total = 0;
+  S10_TEAM_ROUNDS.forEach(rnd => {
+    const res = roundResults[rnd];
+    if (!res) { scores[rnd] = 0; return; }
+    const best = [...pilotUids]
+      .filter(uid => res[uid])
+      .sort((a, b) => res[b] - res[a])
+      .slice(0, S10_TEAM_COUNTED);
+    scores[rnd] = best.reduce((s, uid) => s + res[uid], 0);
+    best.forEach(uid => counted.set(uid, (counted.get(uid) || 0) + res[uid]));
+    total += scores[rnd];
+  });
+  return { scores, counted, total };
+}
+
 async function loadEstacupTeamStandings() {
   const container = $("estacupTeamStandings");
   if (!container) return;
@@ -2849,61 +2937,15 @@ async function loadEstacupTeamStandings() {
     });
 
     const coursesSnap = await getDocs(query(collection(db, "courses"), where("estacup", "==", true)));
-    const roundsSet = new Set();
-    const roundResults = {}; 
+    // Calcul commun (points.js + s10RoundResults) => mêmes points que le classement pilotes et « Mon équipe »
+    const roundResults = s10RoundResults(coursesSnap);
+    const roundsSet = new Set(Object.keys(roundResults));
 
-    const ptsSprint = [20, 17, 15, 13, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 1, 1, 1, 1, 1];
-    const ptsMain = [35, 30, 27, 24, 22, 20, 18, 16, 14, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2];
-
-    coursesSnap.forEach(d => {
-      const c = d.data();
-
-      // AJOUT : On ignore la course si elle est masquée
-      if (c.isPublished === false) return;
-
-      const raceDate = c.date?.seconds ? new Date(c.date.seconds * 1000) : (c.date?.toDate ? c.date.toDate() : new Date(c.date || 0));
-      
-      if (raceDate.getTime() >= new Date("2026-08-01").getTime()) {
-         if (c.name && c.name.toLowerCase().includes("prologue")) return;
-
-         let rName = c.round || "Inconnu";
-         const nameLow = (c.name || "").toLowerCase();
-         
-         if (nameLow.includes("manche 1") || nameLow.includes("round 1")) rName = "Manche 1";
-         else if (nameLow.includes("manche 2") || nameLow.includes("round 2")) rName = "Manche 2";
-         else if (nameLow.includes("manche 3") || nameLow.includes("round 3")) rName = "Manche 3";
-         else if (nameLow.includes("manche 4") || nameLow.includes("round 4")) rName = "Manche 4";
-         else if (nameLow.includes("manche 5") || nameLow.includes("round 5")) rName = "Manche 5";
-         else if (nameLow.includes("manche 6") || nameLow.includes("round 6")) rName = "Manche 6";
-         
-         roundsSet.add(rName);
-         if (!roundResults[rName]) roundResults[rName] = {};
-
-         // Calcul commun (points.js) => mêmes points que le classement pilotes
-         computeCoursePoints(c).forEach((pts, uid) => {
-             roundResults[rName][uid] = (roundResults[rName][uid] || 0) + pts.total;
-         });
-      }
-    });
-
-    const standardRounds = ["Manche 1", "Manche 2", "Manche 3", "Manche 4", "Manche 5", "Manche 6"];
+    const standardRounds = S10_TEAM_ROUNDS;
     const teamList = Array.from(teamMap.values());
 
     teamList.forEach(t => {
-      standardRounds.forEach(rnd => {
-        if (!roundResults[rnd]) {
-          t.scores[rnd] = 0;
-          return;
-        }
-        const pilotPts = [];
-        t.pilots.forEach(uid => {
-          if (roundResults[rnd][uid]) pilotPts.push(roundResults[rnd][uid]);
-        });
-        pilotPts.sort((a,b) => b-a);
-        
-        const pts = (pilotPts[0] || 0) + (pilotPts[1] || 0);
-        t.scores[rnd] = pts;
-      });
+      t.scores = s10TeamScore(t.pilots, roundResults).scores;
     });
 
     let hasAnyRaces = roundsSet.size > 0;
