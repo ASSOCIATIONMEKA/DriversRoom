@@ -741,12 +741,10 @@
                  const circuits = [
                    { lat: 52.0786, lng: -1.0169, label: "🇬🇧 Prologue : Silverstone", color: "#38bdf8" },
                    { lat: 49.2019, lng: 16.5456, label: "🇨🇿 Manche 1 : Brno", color: "#38bdf8" },
-                   { lat: 35.3717, lng: 138.9261, label: "🇯🇵 Manche 2 (Vote) : Fuji", color: "#f59e0b" },
-                   { lat: 34.9150, lng: 134.2210, label: "🇯🇵 Manche 2 (Vote) : Okayama", color: "#f59e0b" },
+                   { lat: 35.3717, lng: 138.9261, label: "🇯🇵 Manche 2 : Fuji Speedway", color: "#38bdf8" },
                    { lat: 39.4851, lng: -0.6277, label: "🇪🇸 Manche 3 : Valence", color: "#38bdf8" },
                    { lat: -33.8038, lng: 150.8679, label: "🇦🇺 Manche 4 : Sydney", color: "#38bdf8" },
-                   { lat: 43.7975, lng: -87.9944, label: "🇺🇸 Manche 5 (Vote) : Road America", color: "#f59e0b" },
-                   { lat: 45.5000, lng: -73.5228, label: "🇨🇦 Manche 5 (Vote) : Montréal", color: "#f59e0b" },
+                   { lat: 45.5000, lng: -73.5228, label: "🇨🇦 Manche 5 : Circuit Gilles Villeneuve", color: "#38bdf8" },
                    { lat: -23.7011, lng: -46.6966, label: "🇧🇷 Manche 6 : Interlagos", color: "#38bdf8" }
                  ];
 
@@ -857,16 +855,16 @@
                 </div>
               </div>
 
-              <div class="roadmap-card vote-card">
-                <div class="roadmap-header" style="color: #f59e0b;">
-                  <span>MANCHE 2 (VOTE)</span>
+              <div class="roadmap-card">
+                <div class="roadmap-header">
+                  <span>MANCHE 2</span>
                   <span class="roadmap-date">20/10/2026</span>
                 </div>
                 <div class="roadmap-title">
-                  <span class="fi fi-jp"></span> Fuji / Okayama
+                  <span class="fi fi-jp"></span> Fuji Speedway
                 </div>
                 <div class="roadmap-location">
-                  📍 Japon
+                  📍 Japon (20h00 locale) · choisi par le vote des pilotes
                 </div>
               </div>
 
@@ -896,16 +894,16 @@
                 </div>
               </div>
 
-              <div class="roadmap-card vote-card">
-                <div class="roadmap-header" style="color: #f59e0b;">
-                  <span>MANCHE 5 (VOTE)</span>
+              <div class="roadmap-card">
+                <div class="roadmap-header">
+                  <span>MANCHE 5</span>
                   <span class="roadmap-date">19/01/2027</span>
                 </div>
                 <div class="roadmap-title">
-                  <span class="fi fi-us"></span> Road America / <span class="fi fi-ca"></span> Montréal
+                  <span class="fi fi-ca"></span> Circuit Gilles Villeneuve
                 </div>
                 <div class="roadmap-location">
-                  📍 USA / Canada
+                  📍 Canada, Montréal (20h00 locale) · choisi par le vote des pilotes
                 </div>
               </div>
 
@@ -1219,10 +1217,10 @@
     const racesList = [
       { id: "prologue", title: "Prologue - Silverstone", dateStr: "22/09/2026", time: "20h00", dateObj: new Date("2026-09-22T20:00:00") },
       { id: "manche1", title: "Manche 1 - Brno", dateStr: "06/10/2026", time: "20h00", dateObj: new Date("2026-10-06T20:00:00") },
-      { id: "manche2", title: "Manche 2 - Fuji / Okayama", dateStr: "20/10/2026", time: "20h00", dateObj: new Date("2026-10-20T20:00:00") },
+      { id: "manche2", title: "Manche 2 - Fuji Speedway", dateStr: "20/10/2026", time: "20h00", dateObj: new Date("2026-10-20T20:00:00") },
       { id: "manche3", title: "Manche 3 - Valence", dateStr: "24/11/2026", time: "20h00", dateObj: new Date("2026-11-24T20:00:00") },
       { id: "manche4", title: "Manche 4 - Sydney", dateStr: "08/12/2026", time: "20h00", dateObj: new Date("2026-12-08T20:00:00") },
-      { id: "manche5", title: "Manche 5 - Road America / Montréal", dateStr: "19/01/2027", time: "20h00", dateObj: new Date("2027-01-19T20:00:00") },
+      { id: "manche5", title: "Manche 5 - Circuit Gilles Villeneuve", dateStr: "19/01/2027", time: "20h00", dateObj: new Date("2027-01-19T20:00:00") },
       { id: "manche6", title: "Manche 6 - Interlagos", dateStr: "02/02/2027", time: "20h00", dateObj: new Date("2027-02-02T20:00:00") }
     ];
 

@@ -100,10 +100,10 @@ const ROLE_ID_TO_TAG = "1546455896958435339";
 const adminRacesList = [
   { id: "prologue", title: "Prologue - Silverstone", dateStr: "22/09/2026", time: "20h00", dateObj: new Date("2026-09-22T20:00:00") },
   { id: "manche1", title: "Manche 1 - Brno", dateStr: "06/10/2026", time: "20h00", dateObj: new Date("2026-10-06T20:00:00") },
-  { id: "manche2", title: "Manche 2 - Fuji / Okayama", dateStr: "20/10/2026", time: "20h00", dateObj: new Date("2026-10-20T20:00:00") },
+  { id: "manche2", title: "Manche 2 - Fuji Speedway", dateStr: "20/10/2026", time: "20h00", dateObj: new Date("2026-10-20T20:00:00") },
   { id: "manche3", title: "Manche 3 - Valence", dateStr: "24/11/2026", time: "20h00", dateObj: new Date("2026-11-24T20:00:00") },
   { id: "manche4", title: "Manche 4 - Sydney", dateStr: "08/12/2026", time: "20h00", dateObj: new Date("2026-12-08T20:00:00") },
-  { id: "manche5", title: "Manche 5 - Road America / Montréal", dateStr: "19/01/2027", time: "20h00", dateObj: new Date("2027-01-19T20:00:00") },
+  { id: "manche5", title: "Manche 5 - Circuit Gilles Villeneuve", dateStr: "19/01/2027", time: "20h00", dateObj: new Date("2027-01-19T20:00:00") },
   { id: "manche6", title: "Manche 6 - Interlagos", dateStr: "02/02/2027", time: "20h00", dateObj: new Date("2027-02-02T20:00:00") }
 ];
 

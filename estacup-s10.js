@@ -1858,28 +1858,31 @@ async function renderVoteCircuit() {
     const voteDocRef = doc(db, "estacup_s10_circuit_votes", currentUid);
     const voteSnap = await getDoc(voteDocRef);
     const userVotes = voteSnap.exists() ? voteSnap.data() : {};
-    const hasVoted = !!(userVotes.round2 && userVotes.round5);
+    // Votes clos : manche 2 = Fuji Speedway, manche 5 = Circuit Gilles Villeneuve.
+    // Les résultats restent affichés, mais on ne peut plus voter.
+    const VOTES_CLOSED = true;
+    const hasVoted = !!(userVotes.round2 || userVotes.round5);
 
     host.innerHTML = `
       <div class="course-box">
-        <div id="voteSuccessBanner" style="display: ${hasVoted ? 'flex' : 'none'}; align-items: center; gap: 10px; background: rgba(16, 185, 129, 0.15); border: 1px solid #10b981; padding: 12px 15px; border-radius: 8px; margin-bottom: 1.5rem; color: #10b981; font-weight: bold; transition: all 0.3s ease;">
+        <div id="voteSuccessBanner" style="display: ${hasVoted && !VOTES_CLOSED ? 'flex' : 'none'}; align-items: center; gap: 10px; background: rgba(16, 185, 129, 0.15); border: 1px solid #10b981; padding: 12px 15px; border-radius: 8px; margin-bottom: 1.5rem; color: #10b981; font-weight: bold; transition: all 0.3s ease;">
           <span style="font-size: 1.2rem;">✅</span> 
           <span>Vos votes actuels sont bien enregistrés et pris en compte dans les statistiques !</span>
         </div>
 
         <p class="muted-note" style="margin-bottom: 1.5rem;">
-          Votez pour vos tracés préférés pour les manches 2 et 5. Les pourcentages s'actualisent en direct avec les votes des autres pilotes.
+          Les votes des circuits sont clos. Merci à tous pour votre participation ! Voici les résultats finaux.
         </p>
 
         <!-- DUEL MANCHE 2 -->
         <div style="margin-bottom: 2.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border-primary);">
           <h4 style="color: var(--accent-primary); margin-bottom: 0.5rem;">Manche 2 (20/10/2026)</h4>
-          <p class="muted-note" style="margin-bottom: 1rem;">Choisissez votre tracé japonais :</p>
-          
-          <div class="vote-options" style="display: flex; gap: 1rem; flex-wrap: wrap;">
-            <label id="label-Fuji" style="flex: 1; min-width: 220px; padding: 16px; border-radius: 10px; cursor: pointer; border: 1px solid ${userVotes.round2 === 'Fuji' ? '#10b981' : 'rgba(255,255,255,0.1)'}; background: ${userVotes.round2 === 'Fuji' ? 'rgba(16, 185, 129, 0.05)' : 'transparent'}; transition: all 0.2s ease;">
+          <p style="margin-bottom: 1rem; color: #10b981; font-weight: 600;">🔒 Vote clos : <strong>Fuji Speedway</strong> l'emporte et a accueilli la manche 2.</p>
+
+          <div class="vote-options" style="display: flex; gap: 1rem; flex-wrap: wrap; pointer-events: none; opacity: 0.85;">
+            <label id="label-Fuji" style="flex: 1; min-width: 220px; padding: 16px; border-radius: 10px; cursor: default; border: 1px solid ${userVotes.round2 === 'Fuji' ? '#10b981' : 'rgba(255,255,255,0.1)'}; background: ${userVotes.round2 === 'Fuji' ? 'rgba(16, 185, 129, 0.05)' : 'transparent'}; transition: all 0.2s ease;">
               <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
-                <input type="radio" name="vote_round_2" value="Fuji" ${userVotes.round2 === 'Fuji' ? 'checked' : ''} style="width: auto; margin: 0; flex-shrink: 0; transform: scale(1.2); accent-color: #10b981;">
+                <input type="radio" name="vote_round_2" value="Fuji" ${userVotes.round2 === 'Fuji' ? 'checked' : ''} disabled style="width: auto; margin: 0; flex-shrink: 0; transform: scale(1.2); accent-color: #10b981;">
                 <span class="fi fi-jp" style="font-size: 1.2rem;"></span>
                 <strong style="font-size: 1.1rem; color: #fff;">Fuji Speedway</strong>
               </div>
@@ -1891,7 +1894,7 @@ async function renderVoteCircuit() {
 
             <label id="label-Okayama" style="flex: 1; min-width: 220px; padding: 16px; border-radius: 10px; cursor: pointer; border: 1px solid ${userVotes.round2 === 'Okayama' ? '#10b981' : 'rgba(255,255,255,0.1)'}; background: ${userVotes.round2 === 'Okayama' ? 'rgba(16, 185, 129, 0.05)' : 'transparent'}; transition: all 0.2s ease;">
               <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
-                <input type="radio" name="vote_round_2" value="Okayama" ${userVotes.round2 === 'Okayama' ? 'checked' : ''} style="width: auto; margin: 0; flex-shrink: 0; transform: scale(1.2); accent-color: #10b981;">
+                <input type="radio" name="vote_round_2" value="Okayama" ${userVotes.round2 === 'Okayama' ? 'checked' : ''} disabled style="width: auto; margin: 0; flex-shrink: 0; transform: scale(1.2); accent-color: #10b981;">
                 <span class="fi fi-jp" style="font-size: 1.2rem;"></span>
                 <strong style="font-size: 1.1rem; color: #fff;">Okayama</strong>
               </div>
@@ -1906,12 +1909,12 @@ async function renderVoteCircuit() {
         <!-- DUEL MANCHE 5 -->
         <div style="margin-bottom: 2rem;">
           <h4 style="color: var(--accent-primary); margin-bottom: 0.5rem;">Manche 5 (19/01/2027)</h4>
-          <p class="muted-note" style="margin-bottom: 1rem;">Choisissez votre tracé américain :</p>
-          
-          <div class="vote-options" style="display: flex; gap: 1rem; flex-wrap: wrap;">
-            <label id="label-RA" style="flex: 1; min-width: 220px; padding: 16px; border-radius: 10px; cursor: pointer; border: 1px solid ${userVotes.round5 === 'Road America' ? '#10b981' : 'rgba(255,255,255,0.1)'}; background: ${userVotes.round5 === 'Road America' ? 'rgba(16, 185, 129, 0.05)' : 'transparent'}; transition: all 0.2s ease;">
+          <p style="margin-bottom: 1rem; color: #10b981; font-weight: 600;">🔒 Vote clos : le <strong>Circuit Gilles Villeneuve</strong> l'emporte et accueillera la manche 5.</p>
+
+          <div class="vote-options" style="display: flex; gap: 1rem; flex-wrap: wrap; pointer-events: none; opacity: 0.85;">
+            <label id="label-RA" style="flex: 1; min-width: 220px; padding: 16px; border-radius: 10px; cursor: default; border: 1px solid ${userVotes.round5 === 'Road America' ? '#10b981' : 'rgba(255,255,255,0.1)'}; background: ${userVotes.round5 === 'Road America' ? 'rgba(16, 185, 129, 0.05)' : 'transparent'}; transition: all 0.2s ease;">
               <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
-                <input type="radio" name="vote_round_5" value="Road America" ${userVotes.round5 === 'Road America' ? 'checked' : ''} style="width: auto; margin: 0; flex-shrink: 0; transform: scale(1.2); accent-color: #10b981;">
+                <input type="radio" name="vote_round_5" value="Road America" ${userVotes.round5 === 'Road America' ? 'checked' : ''} disabled style="width: auto; margin: 0; flex-shrink: 0; transform: scale(1.2); accent-color: #10b981;">
                 <span class="fi fi-us" style="font-size: 1.2rem;"></span>
                 <strong style="font-size: 1.1rem; color: #fff;">Road America</strong>
               </div>
@@ -1923,7 +1926,7 @@ async function renderVoteCircuit() {
 
             <label id="label-Mont" style="flex: 1; min-width: 220px; padding: 16px; border-radius: 10px; cursor: pointer; border: 1px solid ${userVotes.round5 === 'Montréal' ? '#10b981' : 'rgba(255,255,255,0.1)'}; background: ${userVotes.round5 === 'Montréal' ? 'rgba(16, 185, 129, 0.05)' : 'transparent'}; transition: all 0.2s ease;">
               <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
-                <input type="radio" name="vote_round_5" value="Montréal" ${userVotes.round5 === 'Montréal' ? 'checked' : ''} style="width: auto; margin: 0; flex-shrink: 0; transform: scale(1.2); accent-color: #10b981;">
+                <input type="radio" name="vote_round_5" value="Montréal" ${userVotes.round5 === 'Montréal' ? 'checked' : ''} disabled style="width: auto; margin: 0; flex-shrink: 0; transform: scale(1.2); accent-color: #10b981;">
                 <span class="fi fi-ca" style="font-size: 1.2rem;"></span>
                 <strong style="font-size: 1.1rem; color: #fff;">Circuit Gilles Villeneuve</strong>
               </div>
@@ -1935,7 +1938,7 @@ async function renderVoteCircuit() {
           </div>
         </div>
 
-        <div class="vote-actions" style="text-align: right; margin-top: 2rem;">
+        <div class="vote-actions" style="text-align: right; margin-top: 2rem; display: ${VOTES_CLOSED ? 'none' : 'block'};">
           <button id="btnSaveCircuitVotes" class="btn-validate" style="padding: 12px 24px; font-size: 1.05rem; transition: all 0.3s ease;">
             ${hasVoted ? '💾 Mettre à jour mes votes' : '💾 Enregistrer mes votes'}
           </button>
@@ -1996,10 +1999,8 @@ async function renderVoteCircuit() {
 
     $("btnSaveCircuitVotes").onclick = async () => {
       const r2 = document.querySelector('input[name="vote_round_2"]:checked')?.value || null;
-      const r5 = document.querySelector('input[name="vote_round_5"]:checked')?.value || null;
-
-      if (!r2 || !r5) {
-        if (window.showToast) window.showToast("⚠️ Veuillez faire un choix pour chaque manche avant de valider.", "warning");
+      if (!r2) {
+        if (window.showToast) window.showToast("⚠️ Veuillez choisir un tracé pour la manche 2 avant de valider.", "warning");
         return;
       }
 
@@ -2011,7 +2012,6 @@ async function renderVoteCircuit() {
 
         await setDoc(doc(db, "estacup_s10_circuit_votes", currentUid), {
           round2: r2,
-          round5: r5,
           userName: $("fullName")?.textContent || "Pilote",
           updatedAt: new Date()
         }, { merge: true });
@@ -2179,10 +2179,10 @@ async function renderLiverySection() {
 const RECLAMATIONS_RACES_LIST = [
   { id: "prologue", title: "Prologue", track: "Silverstone", dateObj: new Date("2026-09-22T20:00:00") },
   { id: "manche1", title: "Manche 1", track: "Brno", dateObj: new Date("2026-10-06T20:00:00") },
-  { id: "manche2", title: "Manche 2", track: "Fuji / Okayama", dateObj: new Date("2026-10-20T20:00:00") },
+  { id: "manche2", title: "Manche 2", track: "Fuji Speedway", dateObj: new Date("2026-10-20T20:00:00") },
   { id: "manche3", title: "Manche 3", track: "Valence", dateObj: new Date("2026-11-24T20:00:00") },
   { id: "manche4", title: "Manche 4", track: "Sydney", dateObj: new Date("2026-12-08T20:00:00") },
-  { id: "manche5", title: "Manche 5", track: "Road America / Montréal", dateObj: new Date("2027-01-19T20:00:00") },
+  { id: "manche5", title: "Manche 5", track: "Circuit Gilles Villeneuve", dateObj: new Date("2027-01-19T20:00:00") },
   { id: "manche6", title: "Manche 6", track: "Interlagos", dateObj: new Date("2027-02-02T20:00:00") }
 ];
 
@@ -2572,10 +2572,10 @@ let globeInitialized = false;
 const circuitsSaison10 = [
   { round: "PROLOGUE", name: "Silverstone", country: "Royaume-Uni", flag: "gb", date: "22/09/2026", lat: 52.0786, lng: -1.0169, status: "confirm" },
   { round: "Manche 1", name: "Brno", country: "République Tchèque", flag: "cz", date: "06/10/2026", lat: 49.2019, lng: 16.5456, status: "confirm" },
-  { round: "Manche 2 (Vote)", name: "Fuji / Okayama", country: "Japon", flag: "jp", date: "20/10/2026", lat: 35.0, lng: 136.0, status: "vote" },
+  { round: "Manche 2", name: "Fuji Speedway", country: "Japon", flag: "jp", date: "20/10/2026", lat: 35.3717, lng: 138.9261, status: "confirm" },
   { round: "Manche 3", name: "Valence", country: "Espagne", flag: "es", date: "24/11/2026", lat: 39.4851, lng: -0.6277, status: "confirm" },
   { round: "Manche 4", name: "Sydney", country: "Australie", flag: "au", date: "08/12/2026", lat: -33.8038, lng: 150.8679, status: "confirm" },
-  { round: "Manche 5 (Vote)", name: "Road America / Montréal", country: "USA / Canada", flag: "us", date: "19/01/2027", lat: 44.5, lng: -80.0, status: "vote" },
+  { round: "Manche 5", name: "Circuit Gilles Villeneuve", country: "Canada", flag: "ca", date: "19/01/2027", lat: 45.5000, lng: -73.5228, status: "confirm" },
   { round: "Manche 6", name: "Interlagos", country: "Brésil", flag: "br", date: "02/02/2027", lat: -23.7011, lng: -46.6966, status: "confirm" }
 ];
 
@@ -3311,11 +3311,8 @@ async function initNotifications(uid, isAdmin) {
       return;
     }
 
-    if (!userVotesData || !userVotesData.round2 || !userVotesData.round5) {
-      setAlertState('votecircuit', 'orange', "🗳️ <strong>Votes :</strong> Votre avis compte ! Choisissez les circuits des manches 3 et 5.", "user-votes");
-    } else {
-      setAlertState('votecircuit', null, null, "user-votes");
-    }
+    // Votes des circuits clos (manche 2 : Fuji, manche 5 : Gilles Villeneuve) : plus de rappel
+    setAlertState('votecircuit', null, null, "user-votes");
 
     if (nextRace) {
       const diffDays = (nextRace.dateObj - new Date()) / (1000 * 60 * 60 * 24);
