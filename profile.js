@@ -1,5 +1,6 @@
 // profile.js — Gestion du profil et des statistiques cumulées S8 + S9 + S10
 import { S8, S8_UIDS } from "./estacup-s8-data.js";
+import { S7_UIDS, s7RaceStats } from "./estacup-s7.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -142,6 +143,13 @@ async function calculatePilotStats() {
         if (grid === 1) polesCount++;
       });
     };
+
+    // Saison 7 : résultats figés (estacup-s7.js), reliés au compte par S7_UIDS.
+    Object.keys(S7_UIDS).filter(k => S7_UIDS[k] === profileUid).forEach(k => {
+      championships.add("EstaCup - Saison 7");
+      const s7 = s7RaceStats(k);
+      racesCount += s7.races; winsCount += s7.wins; podiumsCount += s7.podiums; polesCount += s7.poles;
+    });
 
     // Saison 8 : résultats figés (estacup-s8-data.js), reliés au compte par S8_UIDS.
     const s8Keys = Object.keys(S8_UIDS).filter(k => S8_UIDS[k] === profileUid);

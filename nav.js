@@ -71,8 +71,15 @@ function injectNavbar() {
             <a href="#" class="dropbtn" onclick="return false;">NOS COMPÉTITIONS ▾</a>
             <div class="dropdown-content">
               <a href="estacup-s10.html">🟢 EstaCup S10</a>
+            </div>
+          </div>
+
+          <div class="dropdown">
+            <a href="#" class="dropbtn" onclick="return false;">ARCHIVES ▾</a>
+            <div class="dropdown-content">
               <a href="estacup-s9.html">⚪ EstaCup S9</a>
               <a href="estacup-s8.html">⚪ EstaCup S8</a>
+              <a href="estacup-s7.html">⚪ EstaCup S7</a>
             </div>
           </div>
           
